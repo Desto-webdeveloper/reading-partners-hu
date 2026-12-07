@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Partners Hub</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --background: #0b1020;
+    --card: #151d32;
+    --card2: #1d2942;
+    --text: #f4f6ff;
+    --muted: #aab4ca;
+    --accent: #9c8cff;
+    --green: #55d6a5;
+    --red: #ff7777;
+    --border: #303b55;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 22px;
+    background: #111a30;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    font-size: 22px;
+    color: var(--accent);
+}
+
+header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+button {
+    background: var(--accent);
+    color: #111;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+button.danger {
+    background: var(--red);
+}
+
+button.success {
+    background: var(--green);
+}
+
+button.secondary {
+    background: var(--card2);
+    color: white;
+    border: 1px solid var(--border);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 14px;
+    background: #0e172b;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.container {
+    width: 94%;
+    max-width: 1200px;
+    margin: 25px auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.card h2, .card h3 {
+    margin-bottom: 15px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+.stat {
+    background: var(--card2);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    color: var(--accent);
+    margin-top: 8px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+nav button {
+    background: var(--card2);
+    color: white;
+}
+
+nav button.active {
+    background: var(--accent);
+    color: #111;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    color: var(--accent);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: var(--card2);
+}
+
+.green {
+    color: var(--green);
+}
+
+.red {
+    color: var(--red);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.message {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: var(--card2);
+    color: var(--muted);
+}
+
+.login-box {
+    max-width: 420px;
+    margin: 65px auto;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+}
+
+@media(max-width:600px) {
+    header {
+        align-items: flex-start;
+    }
+
+    header h1 {
+        font-size: 18px;
+    }
+
+    .container {
+        width: 92%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>READING PARTNERS HUB</h1>
+        <p>Discipline • Consistency • Accountability</p>
+    </div>
+
+    <button id="logoutBtn" class="hidden" onclick="logout()">
+        Log Out
+    </button>
+</header>
+
+<!-- LOGIN -->
+<div id="loginSection" class="container login-box">
+
+    <div class="card">
+        <h2>Welcome Back</h2>
+        <p class="muted">Sign in to your reading partners account.</p>
+
+        <div id="loginMessage" class="message hidden"></div>
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email">
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter your password">
+
+        <button style="width:100%" onclick="login()">Sign In</button>
+    </div>
+
+</div>
+
+<!-- MAIN APPLICATION -->
+<main id="appSection" class="container hidden">
+
+    <div class="card">
+        <h2 id="welcomeText">Welcome!</h2>
+        <p class="muted" id="roleText"></p>
+    </div>
+
+    <nav>
+        <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+        <button onclick="showPage('attendance', this)">Attendance</button>
+        <button onclick="showPage('discussions', this)">Discussions</button>
+        <button onclick="showPage('members', this)">Members</button>
+        <button onclick="showPage('fines', this)">Fines</button>
+    </nav>
+
+    <div id="notice" class="message hidden"></div>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page">
+
+        <h2 style="margin-bottom:15px">Dashboard Overview</h2>
+
+        <div class="grid">
+
+            <div class="stat">
+                <span class="muted">Total Members</span>
+                <strong id="totalMembers">0</strong>
+            </div>
+
+            <div class="stat">
+                <span class="muted">Total Discussions</span>
+                <strong id="totalSessions">0</strong>
+            </div>
+
+            <div class="stat">
+                <span class="muted">Group Fine Balance</span>
+                <strong id="groupFines">₦0</strong>
+            </div>
+
+            <div class="stat">
+                <span class="muted">My Fine Balance</span>
+                <strong id="myFines">₦0</strong>
+            </div>
+
+        </div>
+
+        <div class="card" style="margin-top:20px">
+            <h3>Upcoming Discussions</h3>
+            <div id="upcomingDashboard" class="muted">
+                Loading discussions...
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section id="attendance" class="page hidden">
+
+        <div class="card">
+            <h2>Attendance</h2>
+            <p class="muted">
+                Mark your attendance during the opening and closing time.
+            </p>
+            <div id="attendanceList"></div>
+        </div>
+
+    </section>
+
+    <!-- DISCUSSIONS -->
+    <section id="discussions" class="page hidden">
+
+        <div class="card">
+            <h2>Discussion Planner</h2>
+
+            <div id="adminDiscussionForm" class="hidden">
+
+                <h3>Create Discussion</h3>
+
+                <label>Discussion Title</label>
+                <input id="sessionTitle" placeholder="e.g. Biology Revision">
+
+                <label>Subject</label>
+                <input id="sessionSubject" placeholder="Subject">
+
+                <label>Topic</label>
+                <input id="sessionTopic" placeholder="Topic to discuss">
+
+                <label>Discussion Leader</label>
+                <select id="sessionLeader"></select>
+
+                <label>Attendance Opens</label>
+                <input type="datetime-local" id="attendanceOpen">
+
+                <label>Attendance Closes</label>
+                <input type="datetime-local" id="attendanceClose">
+
+                <label>Discussion Starts</label>
+                <input type="datetime-local" id="discussionStart">
+
+                <label>Discussion Ends</label>
+                <input type="datetime-local" id="discussionEnd">
+
+                <label>Notes</label>
+                <textarea id="sessionNotes"></textarea>
+
+                <button onclick="createSession()">Create Discussion</button>
+
+                <hr>
+
+            </div>
+
+            <div id="discussionList"></div>
+        </div>
+
+    </section>
+
+    <!-- MEMBERS -->
+    <section id="members" class="page hidden">
+
+        <div class="card">
+            <h2>Members</h2>
+
+            <div id="adminMemberForm" class="hidden">
+
+                <h3>Add a Member</h3>
+
+                <p class="muted">
+                    First invite the person through Supabase Authentication.
+                    Then enter their Supabase user ID below.
+                </p>
+
+                <label>Full Name</label>
+                <input id="memberName" placeholder="Full name">
+
+                <label>Email Address</label>
+                <input id="memberEmail" type="email" placeholder="Email">
+
+                <label>Supabase User ID (UUID)</label>
+                <input id="memberUUID" placeholder="Paste the user's UUID">
+
+                <button onclick="addMember()">Add Member</button>
+
+                <hr>
+
+            </div>
+
+            <div id="memberList"></div>
+        </div>
+
+    </section>
+
+    <!-- FINES -->
+    <section id="fines" class="page hidden">
+
+        <div class="card">
+            <h2>Fine Records</h2>
+            <p class="muted">
+                A fine of ₦100 applies to each eligible missed session
+                after its attendance window closes.
+            </p>
+
+            <div id="fineList"></div>
+        </div>
+
+    </section>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+
+// ==========================================
+// 1. SUPABASE CONFIGURATION
+// ==========================================
+
+// Replace these with your own Supabase project details.
+
+const SUPABASE_URL = "https://utoekpszcupqpdlbfowp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_PYRbGBGC3dH4owj-mAKzBA_UFAmkuRJ";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+let currentProfile = null;
+let members = [];
+let sessions = [];
+let attendanceRecords = [];
+let fineRecords = [];
+
+// ==========================================
+// 2. GENERAL FUNCTIONS
+// ==========================================
+
+function money(amount) {
+    return "₦" + Number(amount || 0).toLocaleString("en-NG");
+}
+
+function showNotice(message) {
+    const box = document.getElementById("notice");
+    box.textContent = message;
+    box.classList.remove("hidden");
+
+    setTimeout(() => box.classList.add("hidden"), 5000);
+}
+
+function showLoginMessage(message) {
+    const box = document.getElementById("loginMessage");
+    box.textContent = message;
+    box.classList.remove("hidden");
+}
+
+function showPage(page, button) {
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.add("hidden");
+    });
+
+    document.getElementById(page).classList.remove("hidden");
+
+    document.querySelectorAll("nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+
+    if (page === "attendance") loadAttendance();
+    if (page === "discussions") loadSessions();
+    if (page === "members") loadMembers();
+    if (page === "fines") loadFines();
+}
+
+function isAdmin() {
+    return currentProfile && currentProfile.role === "admin";
+}
+
+// ==========================================
+// 3. AUTHENTICATION
+// ==========================================
+
+async function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        showLoginMessage("Enter your email and password.");
+        return;
+    }
+
+    const { error } = await db.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        showLoginMessage(error.message);
+        return;
+    }
+
+    await checkUser();
+}
+
+async function logout() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+async function checkUser() {
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("appSection").classList.add("hidden");
+        return;
+    }
+
+    currentUser = data.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .single();
+
+    if (profileError || !profile || !profile.active) {
+        showLoginMessage(
+            "Your account does not have an active member profile. Contact the administrator."
+        );
+        await db.auth.signOut();
+        return;
+    }
+
+    currentProfile = profile;
+
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+
+    document.getElementById("welcomeText").textContent =
+        "Welcome, " + currentProfile.full_name;
+
+    document.getElementById("roleText").textContent =
+        isAdmin() ? "Administrator Account" : "Member Account";
+
+    if (isAdmin()) {
+        document.getElementById("adminDiscussionForm").classList.remove("hidden");
+        document.getElementById("adminMemberForm").classList.remove("hidden");
+    }
+
+    await refreshAll();
+}
+
+// ==========================================
+// 4. LOAD DATA
+// ==========================================
+
+async function refreshAll() {
+    await Promise.all([
+        loadMembers(),
+        loadSessions(),
+        loadFines()
+    ]);
+
+    await loadDashboard();
+}
+
+async function loadMembers() {
+    const { data, error } = await db
+        .from("profiles")
+        .select("*")
+        .eq("active", true)
+        .order("full_name");
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    members = data || [];
+
+    const list = document.getElementById("memberList");
+
+    list.innerHTML = `
+        <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Joined</th>
+                <th>Role</th>
+            </tr>
+            ${members.map(member => `
+                <tr>
+                    <td>${escapeHTML(member.full_name)}</td>
+                    <td>${escapeHTML(member.email || "")}</td>
+                    <td>${new Date(member.joined_at).toLocaleDateString()}</td>
+                    <td>${member.role}</td>
+                </tr>
+            `).join("")}
+        </table>
+        </div>
+    `;
+
+    const leaderSelect = document.getElementById("sessionLeader");
+
+    leaderSelect.innerHTML = members.map(member => `
+        <option value="${member.user_id}">
+            ${escapeHTML(member.full_name)}
+        </option>
+    `).join("");
+
+    document.getElementById("totalMembers").textContent = members.length;
+}
+
+async function loadSessions() {
+    const { data, error } = await db
+        .from("sessions")
+        .select("*")
+        .order("discussion_starts_at", { ascending: true });
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    sessions = data || [];
+
+    const list = document.getElementById("discussionList");
+
+    if (!sessions.length) {
+        list.innerHTML = "<p class='muted'>No discussions scheduled yet.</p>";
+    } else {
+        list.innerHTML = sessions.map(session => {
+            const leader = members.find(m => m.user_id === session.leader_id);
+            const leaderName = leader ? leader.full_name : "Not assigned";
+
+            return `
+                <div class="card">
+                    <h3>${escapeHTML(session.title)}</h3>
+                    <p class="muted">${escapeHTML(session.subject || "")}</p>
+                    <p>Topic: ${escapeHTML(session.topic || "")}</p>
+                    <p>Leader: ${escapeHTML(leaderName)}</p>
+                    <p>Attendance opens:
+                    ${new Date(session.attendance_opens_at).toLocaleString()}</p>
+                    <p>Attendance closes:
+                    ${new Date(session.attendance_closes_at).toLocaleString()}</p>
+                    <p>Discussion:
+                    ${new Date(session.discussion_starts_at).toLocaleString()}</p>
+                    <p>Status: <span class="badge">${session.status}</span></p>
+                    <p class="muted">${escapeHTML(session.notes || "")}</p>
+
+                    ${isAdmin() ? `
+                        <label>Update Status</label>
+                        <select id="status-${session.id}">
+                            ${["scheduled", "completed", "partially_completed", "postponed", "cancelled"].map(status => `
+                                <option value="${status}" ${session.status === status ? "selected" : ""}>
+                                    ${status.replaceAll("_", " ")}
+                                </option>
+                            `).join("")}
+                        </select>
+                        <button class="secondary" onclick="updateSessionStatus('${session.id}')">
+                            Save Status
+                        </button>
+                    ` : ""}
+                </div>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("totalSessions").textContent = sessions.length;
+
+    const upcoming = sessions.filter(s =>
+        new Date(s.discussion_starts_at) >= new Date() &&
+        !["cancelled", "postponed"].includes(s.status)
+    );
+
+    document.getElementById("upcomingDashboard").innerHTML =
+        upcoming.length
+        ? upcoming.slice(0, 4).map(s => `
+            <p style="margin:10px 0">
+                <strong>${escapeHTML(s.title)}</strong><br>
+                <span class="muted">${new Date(s.discussion_starts_at).toLocaleString()}</span>
+            </p>
+        `).join("")
+        : "No upcoming discussions.";
+}
+
+async function loadAttendance() {
+    const { data: records, error } = await db
+        .from("attendance")
+        .select("*");
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    attendanceRecords = records || [];
+
+    const list = document.getElementById("attendanceList");
+
+    if (!sessions.length) {
+        list.innerHTML = "<p class='muted'>No sessions available.</p>";
+        return;
+    }
+
+    list.innerHTML = sessions.map(session => {
+        const alreadyMarked = attendanceRecords.some(record =>
+            record.session_id === session.id &&
+            record.user_id === currentUser.id
+        );
+
+        const now = new Date();
+        const opens = new Date(session.attendance_opens_at);
+        const closes = new Date(session.attendance_closes_at);
+
+        const isOpen = now >= opens && now <= closes;
+        const isCancelled = ["cancelled", "postponed"].includes(session.status);
+
+        return `
+            <div class="card">
+                <h3>${escapeHTML(session.title)}</h3>
+                <p class="muted">${escapeHTML(session.subject || "")}</p>
+                <p>Attendance window:
+                ${opens.toLocaleString()} – ${closes.toLocaleString()}</p>
+
+                ${
+                    alreadyMarked
+                    ? `<p class="green">✓ Attendance recorded</p>`
+                    : isCancelled
+                    ? `<p class="muted">This session is ${session.status}.</p>`
+                    : isOpen
+                    ? `<button class="success" onclick="markAttendance('${session.id}')">
+                        Mark My Attendance
+                       </button>`
+                    : now < opens
+                    ? `<p class="muted">Attendance has not opened yet.</p>`
+                    : `<p class="red">Attendance window closed.</p>`
+                }
+            </div>
+        `;
+    }).join("");
+}
+
+async function loadFines() {
+    const { data, error } = await db
+        .from("fine_summary")
+        .select("*");
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    fineRecords = data || [];
+
+    const total = fineRecords.reduce((sum, row) =>
+        sum + Number(row.fine_amount), 0
+    );
+
+    const mine = fineRecords
+        .filter(row => row.user_id === currentUser.id)
+        .reduce((sum, row) => sum + Number(row.fine_amount), 0);
+
+    document.getElementById("groupFines").textContent = money(total);
+    document.getElementById("myFines").textContent = money(mine);
+
+    const list = document.getElementById("fineList");
+
+    if (!fineRecords.length) {
+        list.innerHTML = "<p class='muted'>No fines recorded.</p>";
+        return;
+    }
+
+    list.innerHTML = `
+        <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Member</th>
+                <th>Session</th>
+                <th>Fine</th>
+            </tr>
+            ${fineRecords.map(row => {
+                const member = members.find(m => m.user_id === row.user_id);
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(member ? member.full_name : "Member")}</td>
+                        <td>${escapeHTML(row.session_title)}</td>
+                        <td class="red">${money(row.fine_amount)}</td>
+                    </tr>
+                `;
+            }).join("")}
+        </table>
+        </div>
+    `;
+}
+
+async function loadDashboard() {
+    await loadFines();
+    await loadSessions();
+}
+
+// ==========================================
+// 5. MARK ATTENDANCE
+// ==========================================
+
+async function markAttendance(sessionId) {
+    const session = sessions.find(s => s.id === sessionId);
+
+    if (!session) return;
+
+    const now = new Date();
+    const opens = new Date(session.attendance_opens_at);
+    const closes = new Date(session.attendance_closes_at);
+
+    if (now < opens || now > closes) {
+        showNotice("Attendance is not currently open.");
+        return;
+    }
+
+    if (["cancelled", "postponed"].includes(session.status)) {
+        showNotice("Attendance is unavailable for this session.");
+        return;
+    }
+
+    const { error } = await db
+        .from("attendance")
+        .insert({
+            session_id: sessionId,
+            user_id: currentUser.id
+        });
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    showNotice("Your attendance has been recorded!");
+    await loadAttendance();
+}
+
+// ==========================================
+// 6. CREATE DISCUSSION
+// ==========================================
+
+async function createSession() {
+    if (!isAdmin()) return;
+
+    const title = document.getElementById("sessionTitle").value.trim();
+    const subject = document.getElementById("sessionSubject").value.trim();
+    const topic = document.getElementById("sessionTopic").value.trim();
+    const leader = document.getElementById("sessionLeader").value;
+
+    const opens = document.getElementById("attendanceOpen").value;
+    const closes = document.getElementById("attendanceClose").value;
+    const starts = document.getElementById("discussionStart").value;
+    const ends = document.getElementById("discussionEnd").value;
+
+    const notes = document.getElementById("sessionNotes").value.trim();
+
+    if (!title || !opens || !closes || !starts || !ends) {
+        showNotice("Please complete the required fields.");
+        return;
+    }
+
+    if (new Date(closes) <= new Date(opens)) {
+        showNotice("Attendance closing time must be after opening time.");
+        return;
+    }
+
+    if (new Date(ends) <= new Date(starts)) {
+        showNotice("Discussion ending time must be after starting time.");
+        return;
+    }
+
+    const { error } = await db.from("sessions").insert({
+        title,
+        subject,
+        topic,
+        leader_id: leader || null,
+        attendance_opens_at: new Date(opens).toISOString(),
+        attendance_closes_at: new Date(closes).toISOString(),
+        discussion_starts_at: new Date(starts).toISOString(),
+        discussion_ends_at: new Date(ends).toISOString(),
+        notes,
+        created_by: currentUser.id
+    });
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    showNotice("Discussion created successfully!");
+
+    document.getElementById("sessionTitle").value = "";
+    document.getElementById("sessionSubject").value = "";
+    document.getElementById("sessionTopic").value = "";
+    document.getElementById("sessionNotes").value = "";
+
+    await loadSessions();
+}
+
+// ==========================================
+// 7. UPDATE DISCUSSION STATUS
+// ==========================================
+
+async function updateSessionStatus(sessionId) {
+    if (!isAdmin()) return;
+
+    const status = document.getElementById("status-" + sessionId).value;
+
+    const { error } = await db
+        .from("sessions")
+        .update({ status })
+        .eq("id", sessionId);
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    showNotice("Discussion status updated.");
+    await loadSessions();
+    await loadFines();
+}
+
+// ==========================================
+// 8. ADD MEMBER
+// ==========================================
+
+async function addMember() {
+    if (!isAdmin()) return;
+
+    const name = document.getElementById("memberName").value.trim();
+    const email = document.getElementById("memberEmail").value.trim();
+    const uuid = document.getElementById("memberUUID").value.trim();
+
+    if (!name || !email || !uuid) {
+        showNotice("Complete all member details.");
+        return;
+    }
+
+    const { error } = await db.from("profiles").insert({
+        user_id: uuid,
+        full_name: name,
+        email: email,
+        role: "member",
+        active: true,
+        joined_at: new Date().toISOString()
+    });
+
+    if (error) {
+        showNotice(error.message);
+        return;
+    }
+
+    showNotice("Member profile added successfully.");
+
+    document.getElementById("memberName").value = "";
+    document.getElementById("memberEmail").value = "";
+    document.getElementById("memberUUID").value = "";
+
+    await loadMembers();
+}
+
+// ==========================================
+// 9. HTML SAFETY
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// ==========================================
+// 10. START APPLICATION
+// ==========================================
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        location.reload();
+    }
+});
+
+checkUser();
+
+</script>
+
+</body>
+</html>
