@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading Partners Hub | MAP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f3f6fc;--card:#ffffff;--sub:#f0f3ff;--txt:#1d2942;--muted:#66738c;--accent:#5146d8;--line:#dce3f0;--green:#13865e;--red:#c43d55;--teal:#0d9488;--coral:#e56b55;--gold:#c28a18}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f3f6fc 0%,#eef5ff 48%,#f8f1ff 100%);color:var(--txt);font:15px Arial,sans-serif}
+header{padding:22px 4%;background:linear-gradient(110deg,#252b67 0%,#5146d8 52%,#087f8c 100%);border-bottom:4px solid #f2b84b;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:white}
+h1{margin:0;color:#fff;font-size:22px;letter-spacing:.6px}
+header p{color:#e7eaff;font-size:13px;margin:7px 0 0}
+.muted{color:var(--muted);font-size:13px}
+.wrap{width:94%;max-width:1200px;margin:24px auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px rgba(35,48,90,.06)}
+.card h2{color:#35318c;margin-top:0}
+.card h3{color:#087f80}
+.hidden{display:none!important}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding:12px;background:#e7ebfa;border:1px solid #d9def2;border-radius:15px}
+button{border:0;border-radius:9px;padding:11px 15px;background:linear-gradient(120deg,#5146d8,#7567e8);color:white;font-weight:bold;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+nav button,.secondary{background:#fff;color:#39436b;border:1px solid #d7def0}
+nav button.active{background:linear-gradient(120deg,#5146d8,#087f8c);color:white;border-color:transparent}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;border-radius:9px;border:1px solid #cfd8e8;background:#fbfcff;color:#1d2942;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#655be0;box-shadow:0 0 0 3px rgba(81,70,216,.12)}
+textarea{min-height:75px}
+label{font-size:13px;color:#596783;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.stat,.item,.notice{background:var(--sub);padding:15px;border-radius:12px;margin:9px 0;border:1px solid #e0e5f5}
+.stat:nth-child(4n+1){background:#eeeaff;border-color:#dcd5ff}
+.stat:nth-child(4n+2){background:#e5f7f4;border-color:#ccece5}
+.stat:nth-child(4n+3){background:#fff2e9;border-color:#f8dfcc}
+.stat strong{display:block;color:var(--accent);font-size:27px;margin-top:7px}
+.item p{margin:7px 0}
+.item:nth-child(3n+1){border-left:4px solid #6256dc}
+.item:nth-child(3n+2){border-left:4px solid #0d9488}
+.item:nth-child(3n){border-left:4px solid #e58a45}
+.notice{background:#fff8e8;border-color:#f2dfaa;color:#76571b}
+.tag{font-size:11px;background:#e4e7f7;color:#45427d;padding:5px 9px;border-radius:20px;font-weight:bold}
+.good{color:var(--green)}.bad{color:var(--red)}
+.private{border-left:3px solid var(--teal);padding:9px 12px;color:var(--muted);font-size:12px;background:#e9f8f5;border-radius:7px}
+.login{max-width:420px;margin:60px auto}
+.login .card{border-top:5px solid #5146d8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+a{color:#5146d8;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:600px){.wrap{width:92%}header{padding:18px 4%}h1{font-size:19px}nav{gap:6px}nav button{padding:9px 11px}}
+</style></head><body>
+<header><div><h1>READING PARTNERS HUB</h1><p>MISSION ACADEMICS AND PRAYERS · Discipline • Consistency • Accountability</p></div><button id="logout" class="hidden" onclick="logout()">Log Out</button></header>
+<section id="login" class="wrap login"><div class="card"><h2>Welcome Back</h2><p class="muted">Sign in with your approved MAP account.</p><div id="loginMsg" class="notice hidden"></div><label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button style="width:100%" onclick="loginUser()">Sign In</button></div></section>
+<main id="app" class="wrap hidden"><div class="card"><h2 id="welcome">Welcome</h2><p id="roleLabel" class="muted"></p></div>
+<nav id="nav"><button class="active" data-p="dashboard">Dashboard</button><button data-p="attendance">Attendance & Excuses</button><button data-p="discussions">Group Planner</button><button data-p="myweek">My Week</button><button data-p="reports">Reading Reports</button><button data-p="announcements">Announcements</button><button data-p="library">Shared Library</button><button data-p="meetings">Meetings</button><button data-p="quizzes">AI Quiz Centre</button><button data-p="progress">Weekly Progress</button><button data-p="members">Members</button><button data-p="admin">Admin Panel</button></nav><div id="notice" class="notice hidden"></div>
+<section id="dashboard" class="page"><h2>Dashboard</h2><div class="grid"><div class="stat">Approved members<strong id="memberCount">—</strong></div><div class="stat">Group activities<strong id="eventCount">—</strong></div><div class="stat">My reading reports<strong id="reportCount">—</strong></div></div><div class="card"><h3>Upcoming MAP activities</h3><div id="dashEvents"></div></div><div class="card"><h3>Latest announcements</h3><div id="dashNews"></div></div></section>
+<section id="attendance" class="page hidden"><div class="card"><h2>Attendance</h2><label>Date</label><input id="attDate" type="date"><label>Status</label><select id="attStatus"><option>present</option><option>late</option></select><button onclick="markAttendance()">Submit attendance</button><h3>My attendance history</h3><div id="myAttendance"></div></div><div class="card"><h2>Report an absence</h2><label>Session / activity</label><input id="excuseTitle"><label>Date</label><input id="excuseDate" type="date"><label>Reason</label><textarea id="excuseReason"></textarea><button onclick="submitExcuse()">Submit excuse</button><h3>My excuse history</h3><div id="myExcuses"></div></div></section>
+<section id="discussions" class="page hidden"><div class="card"><h2>Group Planner</h2><div id="eventForm" class="hidden"><label>Activity title</label><input id="eventTitle"><label>Date</label><input id="eventDate" type="date"><label>Time</label><input id="eventTime" type="time"><label>Details</label><textarea id="eventDetails"></textarea><button onclick="addEvent()">Publish activity</button><hr></div><div id="events"></div></div></section>
+<section id="myweek" class="page hidden"><div class="card"><h2>My Personal Weekly Planner</h2><p class="private">Private by default. Members can only view and edit their own tasks; admins do not automatically see these entries.</p><label>Task</label><input id="taskTitle"><div class="grid"><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Start</label><input id="taskStart" type="time"></div><div><label>End</label><input id="taskEnd" type="time"></div><div><label>Category</label><select id="taskCategory"><option>Academic Studies</option><option>Bible Study</option><option>Prayer</option><option>Assignments</option><option>Group Discussions</option><option>Personal Activities</option><option>Personal Goals</option></select></div><div><label>Priority</label><select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select></div></div><label>Notes</label><textarea id="taskNotes"></textarea><button onclick="addTask()">Add task</button></div><div class="card"><h3>My tasks</h3><div id="tasks"></div><h3>Weekly review</h3><div id="weekReview"></div><label>Reflection</label><textarea id="reflection"></textarea><button onclick="saveReflection()">Save reflection</button></div></section>
+<section id="reports" class="page hidden"><div class="card"><h2>Reading Reports</h2><label>Book / material</label><input id="book"><label>Topic</label><input id="topic"><label>Reflection</label><textarea id="reportText"></textarea><button onclick="addReport()">Submit report</button></div><div class="card"><h3>Group reports</h3><div id="reportsList"></div></div></section>
+<section id="announcements" class="page hidden"><div class="card"><h2>Announcements</h2><div id="announcementForm" class="hidden"><label>Title</label><input id="annTitle"><label>Message</label><textarea id="annBody"></textarea><button onclick="addAnnouncement()">Publish</button><hr></div><div id="announcementsList"></div></div></section>
+<section id="library" class="page hidden">
+<div class="card">
+<h2>MAP Shared Library</h2>
+<p class="muted">All approved members can contribute study materials. Upload lecture notes, textbooks, slides, audio and useful images for the group.</p>
+<div id="libraryForm">
+<label>Resource title</label><input id="libTitle" maxlength="120" placeholder="e.g. PHY 101 — Vectors lecture note">
+<label>Subject / Category</label><select id="libSubject"><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>GST</option><option>Medical Studies</option><option>Past Questions</option><option>Audio Lessons</option><option>Other</option></select>
+<label>Description</label><textarea id="libDesc" maxlength="1000" placeholder="Briefly describe this resource"></textarea>
+<label>Select a file (PDF, Word, PowerPoint, audio or image; maximum 20 MB)</label><input id="libFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.mp3,.m4a,.wav,.jpg,.jpeg,.png">
+<button onclick="addResource()">Upload to Shared Library</button>
+<p class="muted">Only approved members can upload. Uploaded resources are visible to approved members.</p>
+<hr></div>
+<label>Search resources</label><input id="libSearch" placeholder="Search by title, subject or description" oninput="filterLibrary()">
+<div id="libraryList"></div>
+</div></section>
+<section id="meetings" class="page hidden"><div class="card"><h2>Meetings</h2><div id="meetingForm" class="hidden"><label>Meeting title</label><input id="meetingTitle"><label>Meeting URL</label><input id="meetingUrl" type="url"><label>Start date and time</label><input id="meetingStart" type="datetime-local"><button onclick="addMeeting()">Schedule</button><hr></div><div id="meetingList"></div></div></section>
+<section id="quizzes" class="page hidden"><div class="card"><h2>AI Quiz & Examination Centre</h2><p>This area is reserved for source-based quiz generation, personal practice and timed group examinations.</p><div class="notice">AI generation and document uploads require a secure backend. Never place an AI API key in this public HTML or GitHub Pages site.</div><ul><li>MCQ, true/false, fill-in-the-gap and theory questions.</li><li>Subject, topic, difficulty, duration and marks settings.</li><li>Personal practice and admin-published group exams.</li><li>Answer explanations, source references and results.</li></ul></div></section>
+<section id="progress" class="page hidden"><div class="card"><h2>Weekly Progress</h2><div id="progressList"></div></div></section><section id="members" class="page hidden"><div class="card"><h2>Members</h2><div id="membersList"></div></div></section>
+<section id="admin" class="page hidden"><div class="card"><h2>Admin Panel</h2><p id="adminMessage" class="muted"></p><h3>Absence excuse review queue</h3><div id="excuseReviews"></div></div><div class="card"><h3>Fines</h3><p class="muted">Automatic fines are not enabled until the group confirms its rules and exemption process.</p></div></section></main>
+<script>
+const SUPABASE_URL="https://utoekpszcupqpdlbfowp.supabase.co";
+const SUPABASE_KEY="sb_publishable_PYRbGBGC3dH4owj-mAKzBA_UFAmkuRJ";
+let db=null, user, profile, members=[];
+try {
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    throw new Error("Supabase library did not load. Refresh the page and check your internet connection.");
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (error) {
+  console.error("Supabase setup error:", error);
+  const box = document.getElementById("loginMsg");
+  if (box) { box.textContent = "Connection setup failed: " + error.message; box.classList.remove("hidden"); }
+}
+const $=id=>document.getElementById(id),isAdmin=()=>profile&&["owner","admin"].includes(profile.role),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function note(s){$("notice").textContent=s;$("notice").classList.remove("hidden");setTimeout(()=>$("notice").classList.add("hidden"),4500)}
+function loginMsg(s){$("loginMsg").textContent=s;$("loginMsg").classList.remove("hidden")}
+async function loginUser(){if(!db){loginMsg("The database connection is not ready. Please refresh the page. If this continues, contact the site administrator.");return}let r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)return loginMsg(r.error.message);boot()}
+async function logout(){await db.auth.signOut();location.reload()}
+async function boot(){let a=await db.auth.getUser();if(!a.data.user){$("login").classList.remove("hidden");return}user=a.data.user;let p=await db.from("hub_profiles").select("user_id,full_name,role,status").eq("user_id",user.id).maybeSingle();if(p.error||!p.data||!(p.data.status==="approved"||["owner","admin"].includes(p.data.role))){loginMsg("Your profile is awaiting approval. Contact an administrator.");await db.auth.signOut();return}profile=p.data;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("welcome").textContent="Welcome, "+profile.full_name;$("roleLabel").textContent=isAdmin()?"Owner / Administrator":"Member";await loadAll()}
+async function get(table,order="created_at"){let r=await db.from(table).select("*").order(order,{ascending:false});if(r.error){note(table+": "+r.error.message);return []}return r.data||[]}
+function show(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(p).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));loadPage(p)}
+$("nav").onclick=e=>{let b=e.target.closest("[data-p]");if(b)show(b.dataset.p)};
+async function loadAll(){members=(await get("hub_profiles")).filter(x=>x.status==="approved"||["owner","admin"].includes(x.role));await Promise.all([dashboard(),attendance(),excuses(),events(),tasks(),reports(),announcements(),library(),meetings(),membersPage(),progress()]);adminSetup()}
+async function loadPage(p){let f={dashboard:dashboard,attendance:async()=>{await attendance();await excuses()},discussions:events,myweek:tasks,reports:reports,announcements:announcements,library:library,meetings:meetings,members:membersPage,progress:progress,admin:async()=>{await excuses();adminSetup()}};if(f[p])await f[p]()}
+async function dashboard(){let ev=await get("hub_planner","event_date"),an=await get("hub_announcements");$("memberCount").textContent=members.length;$("eventCount").textContent=ev.length;$("dashEvents").innerHTML=ev.filter(x=>x.event_date>=new Date().toISOString().slice(0,10)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.event_date)} ${esc(x.event_time)}</p>${esc(x.details)}</div>`).join("")||"No upcoming activities."; $("dashNews").innerHTML=an.slice(0,3).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.body)}</p></div>`).join("")||"No announcements."}
+async function events(){let d=await get("hub_planner","event_date");$("eventForm").classList.toggle("hidden",!isAdmin());$("events").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.event_date)} · ${esc(x.event_time)}</p>${esc(x.details)}</div>`).join("")||"No group activities."}
+async function addEvent(){let title=$("eventTitle").value.trim(),event_date=$("eventDate").value;if(!title||!event_date)return note("Enter title and date.");let r=await db.from("hub_planner").insert({title,event_date,event_time:$("eventTime").value||null,details:$("eventDetails").value,created_by:user.id});if(r.error)return note(r.error.message);note("Activity published.");await events();await dashboard()}
+async function attendance(){let r=await db.from("hub_attendance").select("*").eq("user_id",user.id).order("session_date",{ascending:false});if(r.error){note(r.error.message);return}$("myAttendance").innerHTML=(r.data||[]).map(x=>`<div class="item">${esc(x.session_date)} · ${esc(x.status)}</div>`).join("")||"No attendance records."}
+async function markAttendance(){let session_date=$("attDate").value;if(!session_date)return note("Choose a date.");let r=await db.from("hub_attendance").insert({user_id:user.id,member_name:profile.full_name,session_date,status:$("attStatus").value});if(r.error)return note(r.error.message);note("Attendance recorded.");attendance()}
+async function submitExcuse(){let session_title=$("excuseTitle").value.trim(),session_date=$("excuseDate").value,reason=$("excuseReason").value.trim();if(!session_title||!session_date||!reason)return note("Complete all fields.");let r=await db.from("hub_absence_excuses").insert({user_id:user.id,member_name:profile.full_name,session_title,session_date,reason,status:"pending"});if(r.error)return note(r.error.message);note("Excuse submitted for review.");$("excuseReason").value="";excuses()}
+async function excuses(){let q=isAdmin()?db.from("hub_absence_excuses").select("*").order("created_at",{ascending:false}):db.from("hub_absence_excuses").select("*").eq("user_id",user.id).order("created_at",{ascending:false});let r=await q;if(r.error){$("myExcuses").textContent="Run the supplied SQL setup first to enable absence excuses.";return}let d=r.data||[];$("myExcuses").innerHTML=d.filter(x=>x.user_id===user.id).map(x=>`<div class="item">${esc(x.session_title)} · ${esc(x.session_date)} <span class="tag">${esc(x.status)}</span><p>${esc(x.reason)}</p></div>`).join("")||"No excuses submitted.";if(isAdmin())$("excuseReviews").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.session_title)} · ${esc(x.session_date)}<p>${esc(x.reason)}</p><span class="tag">${esc(x.status)}</span>${x.status==="pending"?`<div class="actions"><button onclick="review(${x.id},'approved')">Approve</button><button onclick="review(${x.id},'rejected')">Reject</button></div>`:""}</div>`).join("")||"No pending excuses."}
+async function review(id,status){let r=await db.from("hub_absence_excuses").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(r.error)return note(r.error.message);note("Excuse "+status+".");excuses()}
+async function tasks(){let r=await db.from("hub_personal_tasks").select("*").eq("user_id",user.id).order("task_date");if(r.error){$("tasks").textContent="Run the SQL setup to enable your private planner.";return}let d=r.data||[];$("tasks").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b> · ${esc(x.task_date)} <span class="tag">${esc(x.priority)}</span><p>${esc(x.category)} · ${esc(x.start_time||"")}–${esc(x.end_time||"")}</p>${esc(x.notes)}<p><label><input type="checkbox" style="width:auto" ${x.completed?"checked":""} onchange="toggleTask(${x.id},this.checked)"> Completed</label> <button class="secondary" onclick="deleteTask(${x.id})">Delete</button></p></div>`).join("")||"No tasks yet.";let done=d.filter(x=>x.completed).length;$("weekReview").textContent=`${done} of ${d.length} tasks completed; ${d.length-done} outstanding.`}
+async function addTask(){let title=$("taskTitle").value.trim(),task_date=$("taskDate").value;if(!title||!task_date)return note("Enter task and date.");let r=await db.from("hub_personal_tasks").insert({user_id:user.id,title,task_date,start_time:$("taskStart").value||null,end_time:$("taskEnd").value||null,category:$("taskCategory").value,priority:$("taskPriority").value,notes:$("taskNotes").value,completed:false});if(r.error)return note(r.error.message);$("taskTitle").value="";note("Task added.");tasks()}
+async function toggleTask(id,completed){let r=await db.from("hub_personal_tasks").update({completed}).eq("id",id).eq("user_id",user.id);if(r.error)return note(r.error.message);tasks()}
+async function deleteTask(id){let r=await db.from("hub_personal_tasks").delete().eq("id",id).eq("user_id",user.id);if(r.error)return note(r.error.message);tasks()}
+function monday(){let d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toISOString().slice(0,10)}
+async function saveReflection(){let r=await db.from("hub_weekly_reflections").upsert({user_id:user.id,week_start:monday(),reflection:$("reflection").value},{onConflict:"user_id,week_start"});if(r.error)return note(r.error.message);note("Reflection saved.")}
+async function reports(){let d=await get("hub_reading_reports");$("reportCount").textContent=d.filter(x=>x.user_id===user.id).length;$("reportsList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.book)}<p>${esc(x.topic)}</p>${esc(x.reflection)}</div>`).join("")||"No reports yet."}
+async function addReport(){let book=$("book").value.trim(),topic=$("topic").value.trim();if(!book||!topic)return note("Enter book and topic.");let r=await db.from("hub_reading_reports").insert({user_id:user.id,member_name:profile.full_name,book,topic,reflection:$("reportText").value});if(r.error)return note(r.error.message);note("Report submitted.");reports()}
+async function announcements(){let d=await get("hub_announcements");$("announcementForm").classList.toggle("hidden",!isAdmin());$("announcementsList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><div id="replylist${x.id}"></div><label>Reply</label><textarea id="reply${x.id}"></textarea><button class="secondary" onclick="reply(${x.id})">Post reply</button></div>`).join("")||"No announcements.";for(let x of d){let r=await db.from("hub_announcement_replies").select("*").eq("announcement_id",x.id).order("created_at");if(!r.error)$("replylist"+x.id).innerHTML=(r.data||[]).map(y=>`<p class="muted"><b>${esc(y.member_name)}:</b> ${esc(y.body)}</p>`).join("")}}
+async function addAnnouncement(){let title=$("annTitle").value.trim(),body=$("annBody").value.trim();if(!title||!body)return note("Enter title and message.");let r=await db.from("hub_announcements").insert({title,body,created_by:user.id});if(r.error)return note(r.error.message);note("Announcement published.");announcements()}
+async function reply(id){let body=$("reply"+id).value.trim();if(!body)return;let r=await db.from("hub_announcement_replies").insert({announcement_id:id,user_id:user.id,member_name:profile.full_name,body});if(r.error)return note(r.error.message);announcements()}
+let libraryCache=[];
+const LIBRARY_BUCKET="map-shared-library";
+const LIBRARY_MAX_BYTES=20*1024*1024;
+const LIBRARY_TYPES=["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation","audio/mpeg","audio/mp4","audio/wav","image/jpeg","image/png"];
+async function library(){
+  let r=await db.from("hub_library").select("*").order("created_at",{ascending:false});
+  if(r.error){$("libraryList").textContent="Could not load library: "+r.error.message;return}
+  libraryCache=r.data||[];
+  $("libraryForm").classList.remove("hidden");
+  await renderLibrary(libraryCache);
+}
+async function renderLibrary(items){
+  if(!items.length){$("libraryList").innerHTML="<p class='muted'>No resources match your search yet. Be the first to contribute!</p>";return}
+  let cards=[];
+  for(let x of items){
+    let link="";
+    if(x.storage_path){
+      let signed=await db.storage.from(LIBRARY_BUCKET).createSignedUrl(x.storage_path,3600);
+      if(!signed.error)link=signed.data.signedUrl;
+    }else if(x.url && /^https:\/\//i.test(x.url)){link=x.url}
+    let canDelete=x.added_by===user.id||isAdmin();
+    cards.push(`<div class="item"><b>${esc(x.title)}</b> <span class="tag">${esc(x.subject||"General")}</span><p>${esc(x.description||"")}</p><p class="muted">${esc(x.file_name||"External resource")} · ${x.file_size?Math.ceil(x.file_size/1024)+" KB":""} · ${new Date(x.created_at).toLocaleDateString()}</p><div class="actions">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Open / Download</a>`:"<span class='muted'>File link unavailable</span>"}${canDelete?`<button class="secondary" onclick="deleteResource(${x.id},'${esc(x.storage_path||"")}')">Remove</button>`:""}</div></div>`);
+  }
+  $("libraryList").innerHTML=cards.join("");
+}
+function filterLibrary(){
+  let q=$("libSearch").value.trim().toLowerCase();
+  renderLibrary(libraryCache.filter(x=>[x.title,x.description,x.subject,x.file_name].join(" ").toLowerCase().includes(q)));
+}
+async function addResource(){
+  let title=$("libTitle").value.trim(),file=$("libFile").files[0],subject=$("libSubject").value,description=$("libDesc").value.trim();
+  if(!title)return note("Enter a resource title.");
+  if(!file)return note("Choose a file to upload.");
+  if(file.size>LIBRARY_MAX_BYTES)return note("This file is larger than 20 MB. Please choose a smaller file.");
+  let ext=(file.name.split(".").pop()||"").toLowerCase();
+  let allowed=["pdf","doc","docx","ppt","pptx","mp3","m4a","wav","jpg","jpeg","png"];
+  if(!allowed.includes(ext))return note("That file type is not supported.");
+  if(file.type && !LIBRARY_TYPES.includes(file.type))return note("That file type is not supported. Choose PDF, Word, PowerPoint, audio or JPG/PNG.");
+  let safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
+  let path=user.id+"/"+crypto.randomUUID()+"_"+safeName;
+  note("Uploading your file…");
+  let up=await db.storage.from(LIBRARY_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"application/octet-stream"});
+  if(up.error)return note("Upload failed: "+up.error.message);
+  let ins=await db.from("hub_library").insert({title,url:"",description,added_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||null,file_size:file.size,subject});
+  if(ins.error){await db.storage.from(LIBRARY_BUCKET).remove([path]);return note("File uploaded but its library record could not be saved: "+ins.error.message);}
+  $("libTitle").value="";$("libDesc").value="";$("libFile").value="";
+  note("Resource uploaded successfully and shared with approved members.");
+  await library();
+}
+async function deleteResource(id,path){
+  if(!confirm("Remove this resource from the Shared Library?"))return;
+  let del=await db.from("hub_library").delete().eq("id",id);
+  if(del.error)return note("Could not remove resource: "+del.error.message);
+  if(path){let rm=await db.storage.from(LIBRARY_BUCKET).remove([path]);if(rm.error)return note("Library record removed, but stored file cleanup failed: "+rm.error.message);}
+  note("Resource removed.");library();
+}
+async function meetings(){let d=await get("hub_meetings");$("meetingForm").classList.toggle("hidden",!isAdmin());$("meetingList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${new Date(x.starts_at).toLocaleString()}</p><a href="${esc(x.meeting_url)}" target="_blank" rel="noopener">Join meeting</a></div>`).join("")||"No meetings scheduled."}
+async function addMeeting(){let title=$("meetingTitle").value.trim(),meeting_url=$("meetingUrl").value.trim(),starts_at=$("meetingStart").value;if(!title||!/^https:\/\//i.test(meeting_url)||!starts_at)return note("Complete meeting details and enter an https URL.");let r=await db.from("hub_meetings").insert({title,meeting_url,starts_at:new Date(starts_at).toISOString(),created_by:user.id});if(r.error)return note(r.error.message);note("Meeting scheduled.");meetings()}
+async function membersPage(){$("membersList").innerHTML=members.map(x=>`<div class="item">${esc(x.full_name)} <span class="tag">${esc(x.role)}</span></div>`).join("")}
+async function progress(){let d=await get("hub_reading_reports");$("progressList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.book)}<p>${esc(x.topic)}</p><small>${new Date(x.created_at).toLocaleDateString()}</small></div>`).join("")||"No reading activity."}
+function adminSetup(){$("adminMessage").textContent=isAdmin()?"Administrator tools: review absence requests below.":"Restricted to administrators."}
+if(db){db.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.reload()});boot();}
+</script></body></html>
