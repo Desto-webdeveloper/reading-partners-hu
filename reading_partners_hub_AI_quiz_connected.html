@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading Partners Hub | MAP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+<style>
+:root{--bg:#f3f6fc;--card:#ffffff;--sub:#f0f3ff;--txt:#1d2942;--muted:#66738c;--accent:#5146d8;--line:#dce3f0;--green:#13865e;--red:#c43d55;--teal:#0d9488;--coral:#e56b55;--gold:#c28a18}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f3f6fc 0%,#eef5ff 48%,#f8f1ff 100%);color:var(--txt);font:15px Arial,sans-serif}
+header{padding:22px 4%;background:linear-gradient(110deg,#252b67 0%,#5146d8 52%,#087f8c 100%);border-bottom:4px solid #f2b84b;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:white}
+h1{margin:0;color:#fff;font-size:22px;letter-spacing:.6px}
+header p{color:#e7eaff;font-size:13px;margin:7px 0 0}
+.muted{color:var(--muted);font-size:13px}
+.wrap{width:94%;max-width:1200px;margin:24px auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px rgba(35,48,90,.06)}
+.card h2{color:#35318c;margin-top:0}
+.card h3{color:#087f80}
+.hidden{display:none!important}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding:12px;background:#e7ebfa;border:1px solid #d9def2;border-radius:15px}
+button{border:0;border-radius:9px;padding:11px 15px;background:linear-gradient(120deg,#5146d8,#7567e8);color:white;font-weight:bold;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+nav button,.secondary{background:#fff;color:#39436b;border:1px solid #d7def0}
+nav button.active{background:linear-gradient(120deg,#5146d8,#087f8c);color:white;border-color:transparent}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;border-radius:9px;border:1px solid #cfd8e8;background:#fbfcff;color:#1d2942;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#655be0;box-shadow:0 0 0 3px rgba(81,70,216,.12)}
+textarea{min-height:75px}
+label{font-size:13px;color:#596783;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.stat,.item,.notice{background:var(--sub);padding:15px;border-radius:12px;margin:9px 0;border:1px solid #e0e5f5}
+.stat:nth-child(4n+1){background:#eeeaff;border-color:#dcd5ff}
+.stat:nth-child(4n+2){background:#e5f7f4;border-color:#ccece5}
+.stat:nth-child(4n+3){background:#fff2e9;border-color:#f8dfcc}
+.stat strong{display:block;color:var(--accent);font-size:27px;margin-top:7px}
+.item p{margin:7px 0}
+.item:nth-child(3n+1){border-left:4px solid #6256dc}
+.item:nth-child(3n+2){border-left:4px solid #0d9488}
+.item:nth-child(3n){border-left:4px solid #e58a45}
+.notice{background:#fff8e8;border-color:#f2dfaa;color:#76571b}
+.tag{font-size:11px;background:#e4e7f7;color:#45427d;padding:5px 9px;border-radius:20px;font-weight:bold}
+.good{color:var(--green)}.bad{color:var(--red)}
+.private{border-left:3px solid var(--teal);padding:9px 12px;color:var(--muted);font-size:12px;background:#e9f8f5;border-radius:7px}
+.login{max-width:420px;margin:60px auto}
+.login .card{border-top:5px solid #5146d8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+a{color:#5146d8;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:600px){.wrap{width:92%}header{padding:18px 4%}h1{font-size:19px}nav{gap:6px}nav button{padding:9px 11px}}
+
+/* Original horizontal navigation layout restored */
+#app{width:94%;max-width:1200px;margin:24px auto;padding:0}
+#nav{position:static;width:auto;height:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;padding:12px;background:#e7ebfa;border:1px solid #d9def2;border-radius:15px;box-shadow:none;overflow:visible}
+#nav button{width:auto;min-height:0;padding:9px 12px;background:#fff;color:#39436b;border:1px solid #d7def0;border-radius:9px;display:inline-flex;align-items:center;gap:7px;white-space:normal}
+#nav button[data-p] .nav-icon{display:inline}
+#nav button[data-p] .nav-label{display:inline;font-size:13px}
+#nav button[data-p].active{background:linear-gradient(120deg,#5146d8,#087f8c);color:white;border-color:transparent}
+@media(max-width:700px){#app{width:92%;margin:16px auto;padding:0}#nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;padding:10px}#nav button{padding:8px 10px}}
+</style></head><body>
+<header><div><h1>READING PARTNERS HUB</h1><p>MISSION ACADEMICS AND PRAYERS · Discipline • Consistency • Accountability</p></div><button id="logout" class="hidden" onclick="logout()">Log Out</button></header>
+<section id="login" class="wrap login"><div class="card"><h2>Welcome Back</h2><p class="muted">Sign in with your approved MAP account.</p><div id="loginMsg" class="notice hidden"></div><label>Email</label><input id="email" type="email" autocomplete="email"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button style="width:100%" onclick="loginUser()">Sign In</button><hr><h3>New to MAP?</h3><p class="muted">Create an account. An administrator must approve your membership before you can access the hub.</p><label>Full name</label><input id="signupName" autocomplete="name" placeholder="Your full name"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"><label>Create password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"><label>Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password"><button class="secondary" style="width:100%" onclick="registerUser()">Create MAP Account</button></div></section>
+<main id="app" class="wrap hidden"><div class="card"><h2 id="welcome">Welcome</h2><p id="roleLabel" class="muted"></p></div>
+<nav id="nav">
+<button class="active" data-p="dashboard" title="Dashboard"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></button>
+<button data-p="discussions" title="Group Discussions"><span class="nav-icon">👥</span><span class="nav-label">Group Discussions</span></button>
+<button data-p="attendance" title="Attendance & Excuses"><span class="nav-icon">📅</span><span class="nav-label">Attendance & Excuses</span></button>
+<button data-p="fines" title="Fines & Payments"><span class="nav-icon">💰</span><span class="nav-label">Fines & Payments</span></button>
+<button data-p="myweek" title="My Week"><span class="nav-icon">🗓️</span><span class="nav-label">My Week</span></button>
+<button data-p="reports" title="Reading Reports"><span class="nav-icon">📝</span><span class="nav-label">Reading Reports</span></button>
+<button data-p="announcements" title="Announcements"><span class="nav-icon">📢</span><span class="nav-label">Announcements</span></button>
+<button data-p="library" title="Shared Library"><span class="nav-icon">📚</span><span class="nav-label">Shared Library</span></button>
+<button data-p="meetings" title="Meetings"><span class="nav-icon">🎥</span><span class="nav-label">Meetings</span></button>
+<button data-p="quizzes" title="AI Quiz Centre"><span class="nav-icon">🧠</span><span class="nav-label">AI Quiz Centre</span></button>
+<button data-p="gst112" title="GST112 Exam Centre"><span class="nav-icon">📝</span><span class="nav-label">GST112 Exam Centre</span></button>
+<button data-p="progress" title="Weekly Progress"><span class="nav-icon">📊</span><span class="nav-label">Weekly Progress</span></button>
+<button data-p="members" title="Members"><span class="nav-icon">🧑‍🤝‍🧑</span><span class="nav-label">Members</span></button>
+<button data-p="admin" title="Admin Panel"><span class="nav-icon">⚙️</span><span class="nav-label">Admin Panel</span></button></nav><div id="notice" class="notice hidden"></div>
+<section id="dashboard" class="page"><h2>Dashboard</h2><div class="grid"><div class="stat">Approved members<strong id="memberCount">—</strong></div><div class="stat">Group activities<strong id="eventCount">—</strong></div><div class="stat">My reading reports<strong id="reportCount">—</strong></div></div><div class="card"><h3>Upcoming MAP activities</h3><div id="dashEvents"></div></div><div class="card"><h3>Latest announcements</h3><div id="dashNews"></div></div></section>
+<section id="attendance" class="page hidden"><div class="card"><h2>Discussion Attendance</h2><p class="muted">Attendance is available only during the opening and closing window set for each discussion.</p><div id="attendanceSessions"></div><h3>My attendance history</h3><div id="myAttendance"></div></div><div class="card"><h2>Request Permission in Advance</h2><p class="muted">Choose a future discussion and explain why you will be unavailable. An approved request exempts you from that discussion's fine.</p><label>Discussion</label><select id="excuseDiscussion"></select><label>Reason for permission</label><textarea id="excuseReason" placeholder="Explain why you need permission"></textarea><button onclick="submitDiscussionExcuse()">Submit permission request</button><h3>My permission requests</h3><div id="myExcuses"></div></div></section>
+<section id="discussions" class="page hidden"><div class="card"><h2>Group Discussions</h2><p class="muted">Admins organise discussions and set a separate attendance window for each one.</p><div id="discussionAdminForm" class="hidden"><h3>Schedule a discussion</h3><label>Discussion title</label><input id="dTitle" placeholder="e.g. Biology group discussion"><label>Topic</label><input id="dTopic"><label>Details / instructions</label><textarea id="dDetails"></textarea><div class="grid"><div><label>Date</label><input id="dDate" type="date"></div><div><label>Discussion start time</label><input id="dStart" type="time"></div><div><label>Attendance opens</label><input id="dOpen" type="datetime-local"></div><div><label>Attendance closes</label><input id="dClose" type="datetime-local"></div></div><button onclick="createDiscussion()">Publish discussion</button><hr></div><div id="discussionList"></div></div></section>
+<section id="fines" class="page hidden"><div class="card"><h2>Fines & Payments</h2><div class="grid"><div class="stat">Outstanding balance<strong id="myFineBalance">₦0</strong></div><div class="stat">Confirmed payments<strong id="myPaidTotal">₦0</strong></div></div><h3>My fines</h3><div id="myFines"></div><h3>Submit a payment</h3><label>Amount paid (₦)</label><input id="paymentAmount" type="number" min="1" step="0.01"><label>Payment note / reference (optional)</label><input id="paymentNote"><button onclick="submitFinePayment()">Submit payment for confirmation</button><p class="muted">Your balance decreases only after an administrator confirms your payment. Partial payments are allowed.</p><h3>My payment history</h3><div id="myPayments"></div></div></section>
+<section id="myweek" class="page hidden"><div class="card"><h2>My Personal Weekly Planner</h2><p class="private">Private by default. Members can only view and edit their own tasks; admins do not automatically see these entries.</p><label>Task</label><input id="taskTitle"><div class="grid"><div><label>Date</label><input id="taskDate" type="date"></div><div><label>Start</label><input id="taskStart" type="time"></div><div><label>End</label><input id="taskEnd" type="time"></div><div><label>Category</label><select id="taskCategory"><option>Academic Studies</option><option>Bible Study</option><option>Prayer</option><option>Assignments</option><option>Group Discussions</option><option>Personal Activities</option><option>Personal Goals</option></select></div><div><label>Priority</label><select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select></div></div><label>Notes</label><textarea id="taskNotes"></textarea><button onclick="addTask()">Add task</button></div><div class="card"><h3>My tasks</h3><div id="tasks"></div><h3>Weekly review</h3><div id="weekReview"></div><label>Reflection</label><textarea id="reflection"></textarea><button onclick="saveReflection()">Save reflection</button></div></section>
+<section id="reports" class="page hidden"><div class="card"><h2>Reading Reports</h2><label>Book / material</label><input id="book"><label>Topic</label><input id="topic"><label>Reflection</label><textarea id="reportText"></textarea><button onclick="addReport()">Submit report</button></div><div class="card"><h3>Group reports</h3><div id="reportsList"></div></div></section>
+<section id="announcements" class="page hidden"><div class="card"><h2>Announcements</h2><div id="announcementForm" class="hidden"><label>Title</label><input id="annTitle"><label>Message</label><textarea id="annBody"></textarea><button onclick="addAnnouncement()">Publish</button><hr></div><div id="announcementsList"></div></div></section>
+<section id="library" class="page hidden">
+<div class="card">
+<h2>MAP Shared Library</h2>
+<p class="muted">All approved members can contribute study materials. Upload lecture notes, textbooks, slides, audio and useful images for the group.</p>
+<div id="libraryForm">
+<label>Resource title</label><input id="libTitle" maxlength="120" placeholder="e.g. PHY 101 — Vectors lecture note">
+<label>Subject / Category</label><select id="libSubject"><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>GST</option><option>Medical Studies</option><option>Past Questions</option><option>Audio Lessons</option><option>Other</option></select>
+<label>Description</label><textarea id="libDesc" maxlength="1000" placeholder="Briefly describe this resource"></textarea>
+<label>Select a file (PDF, Word, PowerPoint, audio or image; maximum 45 MB)</label><input id="libFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.mp3,.m4a,.wav,.jpg,.jpeg,.png">
+<button onclick="addResource()">Upload to Shared Library</button>
+<p class="muted">Only approved members can upload. Uploaded resources are visible to approved members.</p>
+<hr></div>
+<label>Search resources</label><input id="libSearch" placeholder="Search by title, subject or description" oninput="filterLibrary()">
+<div id="libraryList"></div>
+</div></section>
+<section id="meetings" class="page hidden"><div class="card"><h2>Meetings</h2><div id="meetingForm" class="hidden"><label>Meeting title</label><input id="meetingTitle"><label>Meeting URL</label><input id="meetingUrl" type="url"><label>Start date and time</label><input id="meetingStart" type="datetime-local"><button onclick="addMeeting()">Schedule</button><hr></div><div id="meetingList"></div></div></section>
+<section id="quizzes" class="page hidden">
+<div class="card"><h2>AI Quiz & Examination Centre</h2>
+<p class="muted">Create a personal practice quiz from your notes or from general subject knowledge. Your OpenAI key stays on the secure server.</p>
+<div class="notice">Source-based mode uses only the material you provide. General mode uses the AI model’s subject knowledge. Generated quizzes are for personal practice and are not saved to the group database yet.</div>
+<label>Question source</label><select id="quizMode" onchange="quizModeChanged()"><option value="source">Use my notes / source material</option><option value="general">General knowledge</option></select>
+<label>Subject</label><input id="quizSubject" maxlength="80" placeholder="e.g. Biology">
+<label>Topic / chapter</label><input id="quizTopic" maxlength="180" placeholder="e.g. Cell structure and functions">
+<div id="quizSourceWrap"><label>Paste your notes or source material</label><textarea id="quizSource" rows="8" maxlength="25000" placeholder="Paste the relevant textbook extract or lecture note here..."></textarea><p class="muted">Maximum 25,000 characters. Do not paste passwords or private information.</p></div>
+<div class="grid"><div><label>Difficulty</label><select id="quizDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div><div><label>Number of questions</label><input id="quizCount" type="number" min="1" max="20" value="5"></div></div>
+<label>Question types</label><div class="grid"><label><input type="checkbox" class="quizType" value="mcq" checked style="width:auto"> Multiple choice</label><label><input type="checkbox" class="quizType" value="true_false" style="width:auto"> True / False</label><label><input type="checkbox" class="quizType" value="fill_blank" style="width:auto"> Fill in the gap</label><label><input type="checkbox" class="quizType" value="theory" style="width:auto"> Theory</label></div>
+<button id="generateQuizBtn" onclick="generateAIQuiz()">Generate practice quiz</button><p id="quizStatus" class="muted" aria-live="polite"></p>
+</div><div id="quizOutput" class="card hidden"></div></section>
+<section id="gst112" class="page hidden"><div class="card"><h2>GST112 Examination Centre</h2><p class="muted">Three challenging, timed examinations based on the GST112 course material. Each examination contains 100 multiple-choice questions and lasts 60 minutes.</p><div class="notice"><b>Results notice:</b> By starting an examination, you acknowledge that your name, score and completion time will appear on the group results board for approved MAP members. Your personalised encouragement message will be revealed after submission.</div><div id="gstAccessStatus" class="notice">Checking your examination access…</div><div id="gstExamChoices" class="grid"></div></div><div id="gstRunner" class="card hidden"><div class="grid"><div class="stat">Time remaining<strong id="gstTimer">60:00</strong></div><div class="stat">Question<strong id="gstQCount">1 / 100</strong></div><div class="stat">Answered<strong id="gstAnswered">0</strong></div></div><h3 id="gstExamTitle">GST112 Examination</h3><div id="gstQuestion"></div><div class="actions"><button class="secondary" onclick="gstPrev()">Previous</button><button class="secondary" onclick="gstNext()">Next</button><button onclick="gstSubmit()">Submit examination</button></div></div><div id="gstResult" class="card hidden"></div><div class="card"><h3>MAP Group Results</h3><p class="muted">Scores are visible to approved members as explained in the notice above.</p><div id="gstResultsBoard">Loading results…</div></div></section>
+<section id="progress" class="page hidden"><div class="card"><h2>Weekly Progress</h2><div id="progressList"></div></div></section><section id="members" class="page hidden"><div class="card"><h2>Members</h2><div id="membersList"></div></div></section>
+<section id="admin" class="page hidden"><div class="card"><h2>Admin Panel</h2><p id="adminMessage" class="muted"></p><h3>Pending membership requests</h3><div id="pendingMembers"></div><hr><h3>Permission request review</h3><div id="excuseReviews"></div><hr><h3>Payment confirmations</h3><div id="paymentReviews"></div></div><div class="card"><h3>Fine settings</h3><p class="muted">Default penalty is ₦100 for each unexcused absence. Change the amount here.</p><label>Penalty per missed discussion (₦)</label><input id="fineSettingAmount" type="number" min="0" step="1"><button onclick="saveFineSetting()">Save penalty amount</button><hr><h3>Assess fines for a completed discussion</h3><p class="muted">After attendance closes, an admin must assess that discussion. This requires an administrator to open the hub and click the assessment button; it is not a background task. Members present or with approved excuses are not charged. Repeating the assessment will not duplicate fines.</p><div id="assessDiscussionList"></div></div><div class="card"><h3>GST112 examination access</h3><p class="muted">Grant or revoke access for individual approved members. Only members with an active grant can start the examinations.</p><div id="gstAdminAccess">Loading member access…</div></div></section></main>
+<script>
+const SUPABASE_URL="https://utoekpszcupqpdlbfowp.supabase.co";
+const SUPABASE_KEY="sb_publishable_PYRbGBGC3dH4owj-mAKzBA_UFAmkuRJ";
+let db=null, user, profile, members=[];
+try {
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    throw new Error("Supabase library did not load. Refresh the page and check your internet connection.");
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (error) {
+  console.error("Supabase setup error:", error);
+  const box = document.getElementById("loginMsg");
+  if (box) { box.textContent = "Connection setup failed: " + error.message; box.classList.remove("hidden"); }
+}
+const $=id=>document.getElementById(id),isAdmin=()=>profile&&["owner","admin"].includes(profile.role),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function note(s){$("notice").textContent=s;$("notice").classList.remove("hidden");setTimeout(()=>$("notice").classList.add("hidden"),4500)}
+function loginMsg(s){$("loginMsg").textContent=s;$("loginMsg").classList.remove("hidden")}
+async function loginUser(){if(!db){loginMsg("The database connection is not ready. Please refresh the page. If this continues, contact the site administrator.");return}let r=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)return loginMsg(r.error.message);await boot()}
+async function registerUser(){
+  const full_name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value,confirm=$("signupConfirm").value;
+  if(!full_name||!email||!password||!confirm)return loginMsg("Please complete all registration fields.");
+  if(password.length<8)return loginMsg("Choose a password with at least 8 characters.");
+  if(password!==confirm)return loginMsg("The passwords do not match.");
+  const btn=document.querySelector('button[onclick="registerUser()"]');btn.disabled=true;btn.textContent="Creating account…";
+  const r=await db.auth.signUp({email,password,options:{data:{full_name}}});
+  btn.disabled=false;btn.textContent="Create MAP Account";
+  if(r.error)return loginMsg(r.error.message);
+  if(r.data.session){loginMsg("Account created. Your membership is pending administrator approval. You will be able to sign in after approval.");await db.auth.signOut();}
+  else loginMsg("Registration received. Check your email for the verification link. After verifying, an administrator will review your membership request.");
+}
+async function logout(){await db.auth.signOut();location.reload()}
+async function boot(){let a=await db.auth.getUser();if(!a.data.user){$("login").classList.remove("hidden");return}user=a.data.user;let p=await db.from("hub_profiles").select("user_id,full_name,role,status").eq("user_id",user.id).maybeSingle();if(p.error||!p.data||!(p.data.status==="approved"||["owner","admin"].includes(p.data.role))){loginMsg("Your profile is awaiting approval. Contact an administrator.");await db.auth.signOut();return}profile=p.data;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("welcome").textContent="Welcome, "+profile.full_name;$("roleLabel").textContent=isAdmin()?"Owner / Administrator":"Member";await loadAll()}
+async function get(table,order="created_at"){let r=await db.from(table).select("*").order(order,{ascending:false});if(r.error){note(table+": "+r.error.message);return []}return r.data||[]}
+function show(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(p).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));loadPage(p)}
+$("nav").onclick=e=>{let b=e.target.closest("[data-p]");if(b)show(b.dataset.p)};
+async function loadAll(){members=(await get("hub_profiles")).filter(x=>x.status==="approved"||["owner","admin"].includes(x.role));await Promise.all([dashboard(),attendance(),excuses(),events(),tasks(),reports(),announcements(),library(),meetings(),membersPage(),progress(),finesPage()]);adminSetup()}
+async function loadPage(p){let f={dashboard:dashboard,attendance:async()=>{await discussionsAttendance();await discussionExcuses()},discussions:discussionsPage,fines:finesPage,myweek:tasks,reports:reports,announcements:announcements,library:library,meetings:meetings,members:membersPage,progress:progress,admin:async()=>{await discussionExcuses();adminSetup();await adminFines();await gstAdminLoad()},gst112:gstLoad};if(f[p])await f[p]()}
+async function dashboard(){let ev=await get("hub_planner","event_date"),an=await get("hub_announcements");$("memberCount").textContent=members.length;$("eventCount").textContent=ev.length;$("dashEvents").innerHTML=ev.filter(x=>x.event_date>=new Date().toISOString().slice(0,10)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.event_date)} ${esc(x.event_time)}</p>${esc(x.details)}</div>`).join("")||"No upcoming activities."; $("dashNews").innerHTML=an.slice(0,3).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.body)}</p></div>`).join("")||"No announcements."}
+async function events(){let d=await get("hub_planner","event_date");$("eventForm").classList.toggle("hidden",!isAdmin());$("events").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.event_date)} · ${esc(x.event_time)}</p>${esc(x.details)}</div>`).join("")||"No group activities."}
+async function addEvent(){let title=$("eventTitle").value.trim(),event_date=$("eventDate").value;if(!title||!event_date)return note("Enter title and date.");let r=await db.from("hub_planner").insert({title,event_date,event_time:$("eventTime").value||null,details:$("eventDetails").value,created_by:user.id});if(r.error)return note(r.error.message);note("Activity published.");await events();await dashboard()}
+async function attendance(){let r=await db.from("hub_attendance").select("*").eq("user_id",user.id).order("session_date",{ascending:false});if(r.error){note(r.error.message);return}$("myAttendance").innerHTML=(r.data||[]).map(x=>`<div class="item">${esc(x.session_date)} · ${esc(x.status)}</div>`).join("")||"No attendance records."}
+async function markAttendance(){let session_date=$("attDate").value;if(!session_date)return note("Choose a date.");let r=await db.from("hub_attendance").insert({user_id:user.id,member_name:profile.full_name,session_date,status:$("attStatus").value});if(r.error)return note(r.error.message);note("Attendance recorded.");attendance()}
+async function submitExcuse(){let session_title=$("excuseTitle").value.trim(),session_date=$("excuseDate").value,reason=$("excuseReason").value.trim();if(!session_title||!session_date||!reason)return note("Complete all fields.");let r=await db.from("hub_absence_excuses").insert({user_id:user.id,member_name:profile.full_name,session_title,session_date,reason,status:"pending"});if(r.error)return note(r.error.message);note("Excuse submitted for review.");$("excuseReason").value="";excuses()}
+async function excuses(){let q=isAdmin()?db.from("hub_absence_excuses").select("*").order("created_at",{ascending:false}):db.from("hub_absence_excuses").select("*").eq("user_id",user.id).order("created_at",{ascending:false});let r=await q;if(r.error){$("myExcuses").textContent="Run the supplied SQL setup first to enable absence excuses.";return}let d=r.data||[];$("myExcuses").innerHTML=d.filter(x=>x.user_id===user.id).map(x=>`<div class="item">${esc(x.session_title)} · ${esc(x.session_date)} <span class="tag">${esc(x.status)}</span><p>${esc(x.reason)}</p></div>`).join("")||"No excuses submitted.";if(isAdmin())$("excuseReviews").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.session_title)} · ${esc(x.session_date)}<p>${esc(x.reason)}</p><span class="tag">${esc(x.status)}</span>${x.status==="pending"?`<div class="actions"><button onclick="review(${x.id},'approved')">Approve</button><button onclick="review(${x.id},'rejected')">Reject</button></div>`:""}</div>`).join("")||"No pending excuses."}
+async function review(id,status){let r=await db.from("hub_absence_excuses").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(r.error)return note(r.error.message);note("Excuse "+status+".");excuses()}
+async function tasks(){let r=await db.from("hub_personal_tasks").select("*").eq("user_id",user.id).order("task_date");if(r.error){$("tasks").textContent="Run the SQL setup to enable your private planner.";return}let d=r.data||[];$("tasks").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b> · ${esc(x.task_date)} <span class="tag">${esc(x.priority)}</span><p>${esc(x.category)} · ${esc(x.start_time||"")}–${esc(x.end_time||"")}</p>${esc(x.notes)}<p><label><input type="checkbox" style="width:auto" ${x.completed?"checked":""} onchange="toggleTask(${x.id},this.checked)"> Completed</label> <button class="secondary" onclick="deleteTask(${x.id})">Delete</button></p></div>`).join("")||"No tasks yet.";let done=d.filter(x=>x.completed).length;$("weekReview").textContent=`${done} of ${d.length} tasks completed; ${d.length-done} outstanding.`}
+async function addTask(){let title=$("taskTitle").value.trim(),task_date=$("taskDate").value;if(!title||!task_date)return note("Enter task and date.");let r=await db.from("hub_personal_tasks").insert({user_id:user.id,title,task_date,start_time:$("taskStart").value||null,end_time:$("taskEnd").value||null,category:$("taskCategory").value,priority:$("taskPriority").value,notes:$("taskNotes").value,completed:false});if(r.error)return note(r.error.message);$("taskTitle").value="";note("Task added.");tasks()}
+async function toggleTask(id,completed){let r=await db.from("hub_personal_tasks").update({completed}).eq("id",id).eq("user_id",user.id);if(r.error)return note(r.error.message);tasks()}
+async function deleteTask(id){let r=await db.from("hub_personal_tasks").delete().eq("id",id).eq("user_id",user.id);if(r.error)return note(r.error.message);tasks()}
+function monday(){let d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toISOString().slice(0,10)}
+async function saveReflection(){let r=await db.from("hub_weekly_reflections").upsert({user_id:user.id,week_start:monday(),reflection:$("reflection").value},{onConflict:"user_id,week_start"});if(r.error)return note(r.error.message);note("Reflection saved.")}
+async function reports(){let d=await get("hub_reading_reports");$("reportCount").textContent=d.filter(x=>x.user_id===user.id).length;$("reportsList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.book)}<p>${esc(x.topic)}</p>${esc(x.reflection)}</div>`).join("")||"No reports yet."}
+async function addReport(){let book=$("book").value.trim(),topic=$("topic").value.trim();if(!book||!topic)return note("Enter book and topic.");let r=await db.from("hub_reading_reports").insert({user_id:user.id,member_name:profile.full_name,book,topic,reflection:$("reportText").value});if(r.error)return note(r.error.message);note("Report submitted.");reports()}
+async function announcements(){let d=await get("hub_announcements");$("announcementForm").classList.toggle("hidden",!isAdmin());$("announcementsList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.body)}</p><div id="replylist${x.id}"></div><label>Reply</label><textarea id="reply${x.id}"></textarea><button class="secondary" onclick="reply(${x.id})">Post reply</button></div>`).join("")||"No announcements.";for(let x of d){let r=await db.from("hub_announcement_replies").select("*").eq("announcement_id",x.id).order("created_at");if(!r.error)$("replylist"+x.id).innerHTML=(r.data||[]).map(y=>`<p class="muted"><b>${esc(y.member_name)}:</b> ${esc(y.body)}</p>`).join("")}}
+async function addAnnouncement(){let title=$("annTitle").value.trim(),body=$("annBody").value.trim();if(!title||!body)return note("Enter title and message.");let r=await db.from("hub_announcements").insert({title,body,created_by:user.id});if(r.error)return note(r.error.message);note("Announcement published.");announcements()}
+async function reply(id){let body=$("reply"+id).value.trim();if(!body)return;let r=await db.from("hub_announcement_replies").insert({announcement_id:id,user_id:user.id,member_name:profile.full_name,body});if(r.error)return note(r.error.message);announcements()}
+let libraryCache=[];
+const LIBRARY_BUCKET="map-shared-library";
+const LIBRARY_MAX_BYTES=500*1024*1024;
+const LIBRARY_TYPES=["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation","audio/mpeg","audio/mp4","audio/wav","image/jpeg","image/png"];
+async function library(){
+  let r=await db.from("hub_library").select("*").order("created_at",{ascending:false});
+  if(r.error){$("libraryList").textContent="Could not load library: "+r.error.message;return}
+  libraryCache=r.data||[];
+  $("libraryForm").classList.remove("hidden");
+  await renderLibrary(libraryCache);
+}
+async function renderLibrary(items){
+  if(!items.length){$("libraryList").innerHTML="<p class='muted'>No resources match your search yet. Be the first to contribute!</p>";return}
+  let cards=[];
+  for(let x of items){
+    let link="";
+    if(x.storage_path){
+      let signed=await db.storage.from(LIBRARY_BUCKET).createSignedUrl(x.storage_path,3600);
+      if(!signed.error)link=signed.data.signedUrl;
+    }else if(x.url && /^https:\/\//i.test(x.url)){link=x.url}
+    let canDelete=x.added_by===user.id||isAdmin();
+    cards.push(`<div class="item"><b>${esc(x.title)}</b> <span class="tag">${esc(x.subject||"General")}</span><p>${esc(x.description||"")}</p><p class="muted">${esc(x.file_name||"External resource")} · ${x.file_size?Math.ceil(x.file_size/1024)+" KB":""} · ${new Date(x.created_at).toLocaleDateString()}</p><div class="actions">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Open / Download</a>`:"<span class='muted'>File link unavailable</span>"}${canDelete?`<button class="secondary" onclick="deleteResource(${x.id},'${esc(x.storage_path||"")}')">Remove</button>`:""}</div></div>`);
+  }
+  $("libraryList").innerHTML=cards.join("");
+}
+function filterLibrary(){
+  let q=$("libSearch").value.trim().toLowerCase();
+  renderLibrary(libraryCache.filter(x=>[x.title,x.description,x.subject,x.file_name].join(" ").toLowerCase().includes(q)));
+}
+async function addResource(){
+  let title=$("libTitle").value.trim(),file=$("libFile").files[0],subject=$("libSubject").value,description=$("libDesc").value.trim();
+  if(!title)return note("Enter a resource title.");
+  if(!file)return note("Choose a file to upload.");
+  if(file.size>LIBRARY_MAX_BYTES)return note("This file is larger than 500 MB. Please choose a smaller file.");
+  let ext=(file.name.split(".").pop()||"").toLowerCase();
+  let allowed=["pdf","doc","docx","ppt","pptx","mp3","m4a","wav","jpg","jpeg","png"];
+  if(!allowed.includes(ext))return note("That file type is not supported.");
+  if(file.type && !LIBRARY_TYPES.includes(file.type))return note("That file type is not supported. Choose PDF, Word, PowerPoint, audio or JPG/PNG.");
+  let safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
+  let path=user.id+"/"+crypto.randomUUID()+"_"+safeName;
+  if(!window.tus)return note("The large-file upload component did not load. Refresh the page and try again.");
+  const sessionResult=await db.auth.getSession();
+  const session=sessionResult.data?.session;
+  if(sessionResult.error||!session?.access_token)return note("Your sign-in session expired. Sign in again before uploading.");
+  const projectRef="utoekpszcupqpdlbfowp";
+  const endpoint=`https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+  const uploadButton=document.querySelector('button[onclick="addResource()"]');
+  if(uploadButton){uploadButton.disabled=true;uploadButton.textContent="Uploading… 0%";}
+  try{
+    await new Promise((resolve,reject)=>{
+      const upload=new tus.Upload(file,{
+        endpoint,
+        retryDelays:[0,3000,5000,10000,20000],
+        headers:{authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_KEY},
+        uploadDataDuringCreation:true,
+        removeFingerprintOnSuccess:true,
+        chunkSize:6*1024*1024,
+        metadata:{bucketName:LIBRARY_BUCKET,objectName:path,contentType:file.type||"application/octet-stream",cacheControl:"3600"},
+        onError:error=>reject(error),
+        onProgress:(sent,total)=>{const pct=Math.floor(sent/total*100);if(uploadButton)uploadButton.textContent=`Uploading… ${pct}%`;note(`Uploading your file… ${pct}%`);},
+        onSuccess:()=>resolve()
+      });
+      upload.start();
+    });
+  }catch(error){if(uploadButton){uploadButton.disabled=false;uploadButton.textContent="Upload to Shared Library";}return note("Upload failed: "+(error?.message||String(error))+". Check the Storage limits and try again.");}
+  let ins=await db.from("hub_library").insert({title,url:"",description,added_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||null,file_size:file.size,subject});
+  if(ins.error){await db.storage.from(LIBRARY_BUCKET).remove([path]);if(uploadButton){uploadButton.disabled=false;uploadButton.textContent="Upload to Shared Library";}return note("File uploaded but its library record could not be saved: "+ins.error.message);}
+  $("libTitle").value="";$("libDesc").value="";$("libFile").value="";
+  if(uploadButton){uploadButton.disabled=false;uploadButton.textContent="Upload to Shared Library";}
+  note("Resource uploaded successfully and shared with approved members.");
+  await library();
+}
+async function deleteResource(id,path){
+  if(!confirm("Remove this resource from the Shared Library?"))return;
+  let del=await db.from("hub_library").delete().eq("id",id);
+  if(del.error)return note("Could not remove resource: "+del.error.message);
+  if(path){let rm=await db.storage.from(LIBRARY_BUCKET).remove([path]);if(rm.error)return note("Library record removed, but stored file cleanup failed: "+rm.error.message);}
+  note("Resource removed.");library();
+}
+async function meetings(){let d=await get("hub_meetings");$("meetingForm").classList.toggle("hidden",!isAdmin());$("meetingList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${new Date(x.starts_at).toLocaleString()}</p><a href="${esc(x.meeting_url)}" target="_blank" rel="noopener">Join meeting</a></div>`).join("")||"No meetings scheduled."}
+async function addMeeting(){let title=$("meetingTitle").value.trim(),meeting_url=$("meetingUrl").value.trim(),starts_at=$("meetingStart").value;if(!title||!/^https:\/\//i.test(meeting_url)||!starts_at)return note("Complete meeting details and enter an https URL.");let r=await db.from("hub_meetings").insert({title,meeting_url,starts_at:new Date(starts_at).toISOString(),created_by:user.id});if(r.error)return note(r.error.message);note("Meeting scheduled.");meetings()}
+async function membersPage(){$("membersList").innerHTML=members.map(x=>`<div class="item">${esc(x.full_name)} <span class="tag">${esc(x.role)}</span></div>`).join("")||"No approved members found."}
+async function pendingMembers(){
+  if(!isAdmin())return;
+  const r=await db.from("hub_profiles").select("user_id,full_name,role,status,created_at").eq("status","pending").order("created_at",{ascending:true});
+  if(r.error){$("pendingMembers").textContent="Could not load requests: "+r.error.message;return}
+  const d=r.data||[];
+  $("pendingMembers").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.full_name||"Name not provided")}</b><p class="muted">Requested: ${x.created_at?new Date(x.created_at).toLocaleString():"Date unavailable"}</p><div class="actions"><button onclick="reviewMember('${x.user_id}','approved')">Approve</button><button class="secondary" onclick="reviewMember('${x.user_id}','rejected')">Reject</button></div></div>`).join("")||"No pending membership requests.";
+}
+async function reviewMember(id,status){
+  if(!isAdmin())return note("Only administrators can review membership requests.");
+  const action=status==="approved"?"approve this member":"reject this request";
+  if(!confirm("Are you sure you want to "+action+"?"))return;
+  const r=await db.from("hub_profiles").update({status}).eq("user_id",id).eq("status","pending");
+  if(r.error)return note("Could not update membership: "+r.error.message);
+  note(status==="approved"?"Member approved. They can now sign in.":"Membership request rejected.");
+  await pendingMembers();
+  members=(await get("hub_profiles")).filter(x=>x.status==="approved"||["owner","admin"].includes(x.role));
+  await membersPage();await dashboard();
+}
+async function progress(){let d=await get("hub_reading_reports");$("progressList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.book)}<p>${esc(x.topic)}</p><small>${new Date(x.created_at).toLocaleDateString()}</small></div>`).join("")||"No reading activity."}
+function adminSetup(){$("adminMessage").textContent=isAdmin()?"Administrator tools: review membership requests and absence excuses below.":"Restricted to administrators.";if(isAdmin())pendingMembers();else $("pendingMembers").textContent="Restricted to administrators."}
+
+// MAP discussion, attendance, permission and fine workflows
+const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const localDT=v=>v?new Date(v).toLocaleString():"—";
+async function getDiscussions(){let r=await db.from("hub_discussions").select("*").order("discussion_date",{ascending:true});if(r.error){note("Discussions: "+r.error.message);return []}return r.data||[]}
+async function discussionsPage(){let d=await getDiscussions();$("discussionAdminForm").classList.toggle("hidden",!isAdmin());$("discussionList").innerHTML=d.map(x=>`<div class="item"><b>${esc(x.title)}</b> <span class="tag">${x.cancelled?"Cancelled":"Scheduled"}</span><p>${esc(x.topic||"")}</p><p>${esc(x.discussion_date)} · Starts ${esc(x.starts_at||"—")}</p><p class="muted">Attendance: ${localDT(x.attendance_opens_at)} – ${localDT(x.attendance_closes_at)}</p>${esc(x.details||"")}${isAdmin()?`<div class="actions"><button class="secondary" onclick="editDiscussion(${x.id})">Edit</button>${x.cancelled?``:`<button class="secondary" onclick="cancelDiscussion(${x.id})">Cancel discussion</button>`}</div>`:""}</div>`).join("")||"No group discussions scheduled.";}
+async function editDiscussion(id){if(!isAdmin())return;let d=(await getDiscussions()).find(x=>x.id===id);if(!d)return;let title=prompt("Discussion title",d.title);if(title===null)return;let topic=prompt("Topic",d.topic||"");if(topic===null)return;let details=prompt("Details",d.details||"");if(details===null)return;let r=await db.from("hub_discussions").update({title:title.trim(),topic,details}).eq("id",id);if(r.error)return note("Update failed: "+r.error.message);note("Discussion updated.");discussionsPage()}
+async function cancelDiscussion(id){if(!isAdmin()||!confirm("Cancel this discussion?"))return;let r=await db.from("hub_discussions").update({cancelled:true}).eq("id",id);if(r.error)return note("Cancellation failed: "+r.error.message);note("Discussion cancelled.");discussionsPage();discussionsAttendance()}
+async function createDiscussion(){if(!isAdmin())return note("Only admins can schedule discussions.");let title=$("dTitle").value.trim(),date=$("dDate").value,open=$("dOpen").value,close=$("dClose").value;if(!title||!date||!open||!close)return note("Complete title, date and attendance window.");if(new Date(close)<=new Date(open))return note("Attendance closing time must be after opening time.");let r=await db.from("hub_discussions").insert({title,topic:$("dTopic").value.trim(),details:$("dDetails").value.trim(),discussion_date:date,starts_at:$("dStart").value||null,attendance_opens_at:new Date(open).toISOString(),attendance_closes_at:new Date(close).toISOString(),created_by:user.id});if(r.error)return note(r.error.message);["dTitle","dTopic","dDetails","dDate","dStart","dOpen","dClose"].forEach(id=>$(id).value="");note("Group discussion scheduled.");await discussionsPage();await dashboard()}
+async function discussionsAttendance(){let d=await getDiscussions();let now=Date.now();let existing=await db.from("hub_discussion_attendance").select("discussion_id").eq("user_id",user.id);let attended=new Set((existing.data||[]).map(x=>Number(x.discussion_id)));$("attendanceSessions").innerHTML=d.filter(x=>!x.cancelled).map(x=>{let open=new Date(x.attendance_opens_at).getTime(),close=new Date(x.attendance_closes_at).getTime(),available=now>=open&&now<=close,upcoming=now<open,done=now>close;return `<div class="item"><b>${esc(x.title)}</b><p>${esc(x.discussion_date)} · Starts ${esc(x.starts_at||"—")}</p><p class="muted">Attendance window: ${localDT(x.attendance_opens_at)} – ${localDT(x.attendance_closes_at)}</p><span class="tag">${attended.has(Number(x.id))?"PRESENT":available?"OPEN NOW":upcoming?"NOT OPEN YET":"CLOSED"}</span>${available&&!attended.has(Number(x.id))?`<div class="actions"><button onclick="markDiscussionAttendance(${x.id})">Mark me present</button></div>`:""}</div>`}).join("")||"No discussions scheduled.";let r=await db.from("hub_discussion_attendance").select("*,hub_discussions(title,discussion_date)").eq("user_id",user.id).order("marked_at",{ascending:false});$("myAttendance").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(x=>`<div class="item">${esc(x.hub_discussions?.title||"Discussion")} · ${esc(x.hub_discussions?.discussion_date||"")} <span class="tag">Present</span><small> · ${localDT(x.marked_at)}</small></div>`).join("")||"No attendance records yet."}
+async function markDiscussionAttendance(id){let r=await db.from("hub_discussion_attendance").insert({discussion_id:id,user_id:user.id,member_name:profile.full_name});if(r.error)return note(r.error.message);note("Your attendance has been recorded.");discussionsAttendance()}
+async function discussionExcuses(){let d=await getDiscussions();let future=d.filter(x=>!x.cancelled&&new Date(x.discussion_date+"T23:59:59")>=new Date());$("excuseDiscussion").innerHTML=future.map(x=>`<option value="${x.id}">${esc(x.title)} — ${esc(x.discussion_date)}</option>`).join("");let q=db.from("hub_absence_requests").select("*,hub_discussions(title,discussion_date)").order("created_at",{ascending:false});if(!isAdmin())q=q.eq("user_id",user.id);let r=await q;if(r.error){$("myExcuses").textContent=r.error.message;return}let rows=r.data||[];$("myExcuses").innerHTML=rows.filter(x=>x.user_id===user.id).map(x=>`<div class="item"><b>${esc(x.hub_discussions?.title||"Discussion")}</b> · ${esc(x.hub_discussions?.discussion_date||"")} <span class="tag">${esc(x.status)}</span><p>${esc(x.reason)}</p></div>`).join("")||"No permission requests yet.";if(isAdmin())$("excuseReviews").innerHTML=rows.map(x=>`<div class="item"><b>${esc(x.member_name)}</b> · ${esc(x.hub_discussions?.title||"Discussion")}<p>${esc(x.reason)}</p><span class="tag">${esc(x.status)}</span>${x.status==="pending"?`<div class="actions"><button onclick="reviewDiscussionExcuse(${x.id},'approved')">Approve</button><button class="secondary" onclick="reviewDiscussionExcuse(${x.id},'rejected')">Reject</button></div>`:""}</div>`).join("")||"No permission requests."}
+async function submitDiscussionExcuse(){let id=Number($("excuseDiscussion").value),reason=$("excuseReason").value.trim();if(!id||!reason)return note("Choose a future discussion and enter your reason.");let r=await db.from("hub_absence_requests").insert({discussion_id:id,user_id:user.id,member_name:profile.full_name,reason,status:"pending"});if(r.error)return note(r.error.message);$("excuseReason").value="";note("Permission request submitted for admin review.");discussionExcuses()}
+async function reviewDiscussionExcuse(id,status){if(!isAdmin())return note("Admin access required.");let r=await db.from("hub_absence_requests").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(r.error)return note(r.error.message);note("Permission request "+status+".");discussionExcuses()}
+async function finesPage(){let [f,p]=await Promise.all([db.from("hub_fines").select("*,hub_discussions(title,discussion_date)").eq("user_id",user.id),db.from("hub_fine_payments").select("*").eq("user_id",user.id).order("submitted_at",{ascending:false})]);if(f.error){$("myFines").textContent=f.error.message;return}if(p.error){$("myPayments").textContent=p.error.message;return}let fines=f.data||[],payments=p.data||[],total=fines.reduce((a,x)=>a+Number(x.amount),0),paid=payments.filter(x=>x.status==="confirmed").reduce((a,x)=>a+Number(x.amount),0),pending=payments.filter(x=>x.status==="pending").reduce((a,x)=>a+Number(x.amount),0),balance=Math.max(0,total-paid);$("myFineBalance").textContent=money(balance);$("myPaidTotal").textContent=money(paid);$("paymentAmount").max=balance.toFixed(2);$("myFines").innerHTML=fines.map(x=>`<div class="item"><b>${esc(x.hub_discussions?.title||"Discussion")}</b> · ${esc(x.hub_discussions?.discussion_date||"")}<p>${money(x.amount)}</p></div>`).join("")||"No fines recorded.";$("myPayments").innerHTML=payments.map(x=>`<div class="item">${money(x.amount)} <span class="tag">${esc(x.status)}</span><p>${esc(x.note||"")} · ${localDT(x.submitted_at)}</p></div>`).join("")||"No payment submissions.";if(pending>0)$ ("myPayments").insertAdjacentHTML("afterbegin",`<p class="muted">Pending confirmation: ${money(pending)} (not yet deducted from your balance).</p>`)}
+async function submitFinePayment(){let amount=Number($("paymentAmount").value);let [f,p]=await Promise.all([db.from("hub_fines").select("amount").eq("user_id",user.id),db.from("hub_fine_payments").select("amount").eq("user_id",user.id).eq("status","confirmed")]);if(f.error||p.error)return note("Could not verify your current balance. Please try again.");let balance=Math.max(0,(f.data||[]).reduce((a,x)=>a+Number(x.amount),0)-(p.data||[]).reduce((a,x)=>a+Number(x.amount),0));if(!Number.isFinite(amount)||amount<=0)return note("Enter a valid payment amount.");if(amount>balance)return note("Your submission cannot exceed the outstanding balance of "+money(balance)+".");let r=await db.from("hub_fine_payments").insert({user_id:user.id,member_name:profile.full_name,amount,note:$("paymentNote").value.trim(),status:"pending"});if(r.error)return note(r.error.message);$("paymentAmount").value="";$("paymentNote").value="";note("Payment submitted. It will reduce your balance only after admin confirmation.");finesPage();}
+async function adminFines(){if(!isAdmin())return;let setting=await db.from("hub_fine_settings").select("penalty_amount").eq("id",1).maybeSingle();if(!setting.error&&setting.data)$("fineSettingAmount").value=setting.data.penalty_amount;let pays=await db.from("hub_fine_payments").select("*").eq("status","pending").order("submitted_at");$("paymentReviews").innerHTML=pays.error?esc(pays.error.message):(pays.data||[]).map(x=>`<div class="item"><b>${esc(x.member_name)}</b> submitted ${money(x.amount)}<p>${esc(x.note||"")} · ${localDT(x.submitted_at)}</p><div class="actions"><button onclick="reviewPayment(${x.id},'confirmed')">Confirm payment</button><button class="secondary" onclick="reviewPayment(${x.id},'rejected')">Reject</button></div></div>`).join("")||"No payments awaiting confirmation.";let d=await getDiscussions();$("assessDiscussionList").innerHTML=d.filter(x=>!x.cancelled&&new Date(x.attendance_closes_at)<new Date()).map(x=>`<div class="item"><b>${esc(x.title)}</b> · ${esc(x.discussion_date)}<button class="secondary" onclick="assessFines(${x.id})">Assess unexcused absences</button></div>`).join("")||"No completed discussions awaiting fine assessment."}
+async function saveFineSetting(){if(!isAdmin())return;let amount=Number($("fineSettingAmount").value);if(!Number.isFinite(amount)||amount<0)return note("Enter a valid penalty amount.");let r=await db.from("hub_fine_settings").upsert({id:1,penalty_amount:amount,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"id"});if(r.error)return note(r.error.message);note("Penalty amount updated. This applies to future fine assessments.")}
+async function assessFines(id){if(!isAdmin())return;let r=await db.rpc("map_assess_discussion_fines",{p_discussion_id:id});if(r.error)return note("Fine assessment failed: "+r.error.message);note(r.data+" unexcused absence fine(s) added.");adminFines();}
+async function reviewPayment(id,status){if(!isAdmin())return;let r=await db.from("hub_fine_payments").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(r.error)return note("Payment review failed: "+r.error.message);note("Payment "+status+".");await adminFines();await finesPage()}
+
+if(db){db.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.reload()});boot();}
+
+// GST112 exam centre. Question bank is client-side for this GitHub Pages version;
+// use a trusted server-side exam function before treating it as a high-stakes assessment.
+const GST_FACTS={
+first:[
+["A state","a political organisation of a society with sovereignty, territory, population and governance","a temporary trading group","a language family","a religious festival"],
+["Centralized states","states with strong central authority, often headed by a king","settlements with no political leadership","only village councils without hierarchy","modern federal ministries"],
+["Non-centralized states","communities without a powerful centralized royal dynasty or single strong central authority","empires ruled by one absolute monarch","colonial protectorates","states with elected presidents only"],
+["The Nok culture","an early Nigerian culture known for terracotta sculptures and ironworking","a nineteenth-century coastal trading company","a Hausa constitutional movement","a colonial tax system"],
+["The Nok culture's main archaeological area","the Jos Plateau region of north-central Nigeria","the Niger Delta mangrove belt","the far south-west coast","the Lake Chad shoreline only"],
+["The Oyo Empire","a major Yoruba state whose political centre was Oyo","an Igbo village confederacy","a Kanuri fishing settlement","a British colonial province"],
+["The Alaafin","the ruler of the Oyo Empire","the chief priest of the Sokoto Caliphate","the head of a British district","the title of an Edo market leader"],
+["The Oyo Mesi","a council of state in the Oyo political system","a European missionary society","a group of Hausa cavalry units","a colonial legislative council"],
+["The Benin Kingdom","a centralized state governed by an Oba","a stateless community with no hereditary authority","a nineteenth-century French colony","a federation created in 1963"],
+["The Uzama","a group of kingmakers and influential chiefs in the Benin political system","the elected members of the 1922 Nigerian council","the title of a Hausa emir","the military wing of the Oyo Mesi"],
+["The Kanem-Bornu Empire","a major state around the Lake Chad region","a coastal state around Lagos Lagoon","a forest kingdom in the Niger Delta","a nineteenth-century British trading post"],
+["The Sayfawa dynasty","a ruling dynasty associated with Kanem-Bornu","the dynasty of the Oyo Empire","the royal house of Benin","the leadership of the Sokoto colonial office"],
+["The Hausa Bakwai","the traditional group of seven Hausa states","seven British provinces in southern Nigeria","seven Yoruba kingdoms","seven regions of the Benin Empire"],
+["The Sarkin","a title used for a Hausa ruler","the title of the Oyo council","the head of the Benin kingmakers","a colonial court clerk"],
+["The Sokoto Caliphate","a nineteenth-century Islamic state established after the Sokoto jihad","a precolonial coastal trading company","a British constitutional conference","a traditional council in the eastern Delta"],
+["The nineteenth-century jihad in Hausaland","a movement associated with Usman dan Fodio and the establishment of the Sokoto Caliphate","a campaign to restore the Oyo Empire","a British campaign against Benin in 1897","a movement for Nigerian independence in 1960"],
+["Indirect rule","colonial administration through existing traditional rulers and institutions","direct administration by elected Nigerian ministers","government without local intermediaries","a system of universal adult suffrage"],
+["Lord Lugard","the British colonial administrator closely associated with indirect rule in Nigeria","the leader of the 1954 Lagos conference","the first president of independent Nigeria","the founder of the Nok culture"],
+["The 1914 amalgamation","the joining of the Northern and Southern Protectorates into one Nigeria","the creation of the 1963 republic","the start of the Sokoto jihad","the abolition of traditional institutions"],
+["A major reason for indirect rule","shortage of British personnel and the use of existing local institutions","the absence of traditional authorities everywhere","a policy of immediate independence","the need to abolish local customs"],
+["Warrant chiefs","appointed local authorities used by the British in parts of south-eastern Nigeria","elected members of the 1963 Senate","traditional rulers of the Oyo Empire","British governors of the Northern Protectorate"],
+["The Clifford Constitution of 1922","introduced an elective principle on a limited franchise","established universal adult suffrage","created the 1963 republican system","abolished the Nigerian Legislative Council"],
+["The Richards Constitution","sought to promote Nigerian unity while recognising regional diversity","created the Sokoto Caliphate","granted independence in 1914","abolished regional representation"],
+["The Macpherson Constitution","followed wider consultation with Nigerians and provided a federal legislature","was imposed before the 1914 amalgamation","introduced military rule","made Nigeria a republic in 1960"],
+["The Lyttleton Constitution of 1954","established a federal system of government","created indirect rule for the first time","ended regional government","made Nigeria a unitary colony"],
+],
+second:[
+["Language","a structured system of sounds, symbols and grammar used for communication","a system of taxation","a political boundary","a type of traditional shrine"],
+["One major function of language","communication and transmission of culture","collection of customs duties","military recruitment only","measurement of rainfall"],
+["Nigeria's linguistic landscape","multilingual, with hundreds of distinct languages","monolingual, with only one indigenous language","limited to three languages","without any indigenous languages"],
+["Niger-Congo","a major language family that includes Yoruba and Igbo","a Nigerian political party","a colonial constitution","a traditional religious festival"],
+["Hausa","a language in the Afro-Asiatic family","a language in the Niger-Congo family","a European language introduced in 1960","a dialect of Portuguese"],
+["Culture","the shared learned way of life of a group of people","only the biological traits inherited at birth","a country's written constitution alone","the physical climate of a region"],
+["Cultural diffusion","the spread of cultural traits between groups","the complete isolation of communities","the disappearance of all languages","the replacement of law by custom"],
+["Traditional African religion","indigenous religious beliefs and practices rooted in African societies","a political constitution","a colonial trading policy","a modern economic theory"],
+["A feature often associated with traditional African religion","belief in a Supreme Being alongside divinities, spirits and ancestors","rejection of all spiritual beings","worship limited to written books","the absence of rituals"],
+["An ancestor in many traditional African belief systems","a deceased family or community member accorded continuing spiritual significance","a colonial district officer","a newly elected legislator","a foreign merchant"],
+["Citizenship","membership of a state carrying rights and duties","temporary residence in a hotel","membership of a language family","ownership of all public property"],
+["A civic responsibility","obeying lawful rules and respecting the rights of others","destroying public facilities","refusing all community duties","denying others access to justice"],
+["Human rights","basic entitlements and freedoms belonging to people","privileges available only to public officials","benefits granted only during elections","rules that apply only to businesses"],
+["The rule of law","the principle that everyone, including government, is subject to the law","the power of officials to act above the law","rule by personal preference","the replacement of courts by private force"],
+["Social justice","fair treatment and equitable access to opportunities and resources","unequal treatment based on status","the denial of due process","the concentration of public services in one family"],
+["Public policy","a course of action adopted by government to address public issues","a private family tradition","an informal rumour","a personal shopping list"],
+["National development","improvement in the social, political and economic well-being of a country","growth in one person's wealth alone","the abandonment of public institutions","the reduction of educational access"],
+["Sustainable development","meeting present needs without compromising future generations' ability to meet theirs","using all resources immediately","development without regard to environmental effects","stopping all economic activity"],
+["The Sustainable Development Goals","a set of global goals adopted by the United Nations in 2015","a Nigerian constitution adopted in 1922","a precolonial military alliance","a local tax schedule"],
+["Environmental sanitation","measures that maintain clean and healthy surroundings","the uncontrolled dumping of refuse","the discharge of untreated waste into rivers","the removal of public health services"],
+["A sound waste-management practice","separating, collecting and safely disposing or recycling waste","dumping refuse in drainage channels","burning mixed waste anywhere","leaving waste in open public spaces"],
+["Economic self-reliance","building the capacity to meet more needs through domestic resources and productive capability","depending entirely on imported goods","stopping local production","relying only on foreign borrowing"],
+["Economic dependency","a condition of significant reliance on external economies, resources or decisions","complete domestic productive independence","equal distribution of all resources","the absence of international trade"],
+["Nationalism","a movement or feeling supporting national identity, unity and self-government","a policy of permanent colonial rule","the rejection of political participation","a system of hereditary taxation"],
+["The Nigerian Civil War","a conflict that followed the attempted secession of the Eastern Region as Biafra","a nineteenth-century war between Oyo and Benin","a conflict over the 1922 constitution","a campaign preceding the 1914 amalgamation"],
+]
+};
+let gstExam=null,gstQuestions=[],gstAnswers={},gstIndex=0,gstInterval=null,gstEnd=0;
+function gstEscape(v){return esc(v)}
+function gstBuildQuestions(group){const out=[];const stems=[`Which statement correctly describes TOPIC?`,`Choose the most accurate explanation of TOPIC.`,`In the GST112 course material, what is associated with TOPIC?`,`Which option best identifies TOPIC?`];for(let i=0;i<100;i++){const f=group[i%group.length];const [topic,correct,...wrong]=f;const stem=stems[Math.floor(i/group.length)%stems.length].replace('TOPIC',topic);let opts=[correct,...wrong].slice(0,4);const shift=(i*3+1)%4;opts=opts.slice(shift).concat(opts.slice(0,shift));out.push({q:stem,opts,ans:opts.indexOf(correct),why:`${topic}: ${correct}.`});}return out}
+const GST_BANK={comprehensive:[...gstBuildQuestions(GST_FACTS.first),...gstBuildQuestions(GST_FACTS.second)].slice(0,100),first:gstBuildQuestions(GST_FACTS.first),second:gstBuildQuestions(GST_FACTS.second)};
+function gstMessage(pct){if(pct>=90)return "Outstanding work! Your result reflects strong preparation and careful understanding. Keep stretching yourself and help others grow.";if(pct>=75)return "Very good effort! You have built a strong foundation. Review the few areas you missed and keep your consistency.";if(pct>=60)return "Good progress. You understand many of the key ideas, but there is still room to improve. Use your corrections as a focused revision guide.";if(pct>=45)return "This result is a starting point, not a final judgement. Revisit the relevant chapters, practise active recall and try again with a clearer plan.";return "Do not be discouraged by this attempt. Identify the topics that challenged you, return to your notes and rebuild your understanding one section at a time. Consistency matters."}
+async function gstAccess(){const r=await db.from("hub_gst112_access").select("is_granted").eq("user_id",user.id).maybeSingle();if(r.error)return false;return !!r.data?.is_granted||isAdmin()}
+async function gstLoad(){const ok=await gstAccess();$("gstAccessStatus").textContent=ok?"Your GST112 examination access is active.":"You do not currently have access. Ask the MAP owner to grant it in the Admin Panel.";$("gstExamChoices").innerHTML=ok?[['comprehensive','Comprehensive Examination','Entire course material'],['first','First-Half Examination','First half of the course chapters'],['second','Second-Half Examination','Remaining course chapters and themes']].map(x=>`<div class="item"><h3>${x[1]}</h3><p>${x[2]}</p><p><b>100 questions · 60 minutes</b></p><button onclick="gstStart('${x[0]}')">Start examination</button></div>`).join(""):"";await gstResults()}
+function gstStart(key){if(!GST_BANK[key]||GST_BANK[key].length!==100)return note("The question set is not ready.");if(!confirm("This is a 60-minute examination with 100 questions. Your name and score will appear on the MAP group results board. Start now?"))return;gstExam=key;gstQuestions=GST_BANK[key].map((q,i)=>({...q,opts:[...q.opts]}));gstAnswers={};gstIndex=0;gstEnd=Date.now()+3600000;$("gstRunner").classList.remove("hidden");$("gstResult").classList.add("hidden");$("gstExamTitle").textContent={comprehensive:"Comprehensive GST112 Examination",first:"GST112 First-Half Examination",second:"GST112 Second-Half Examination"}[key];gstRender();clearInterval(gstInterval);gstInterval=setInterval(gstTick,1000);gstTick();$("gstRunner").scrollIntoView({behavior:"smooth"})}
+function gstTick(){let left=Math.max(0,Math.ceil((gstEnd-Date.now())/1000));$("gstTimer").textContent=String(Math.floor(left/60)).padStart(2,'0')+":"+String(left%60).padStart(2,'0');if(left<=0){clearInterval(gstInterval);gstSubmit(true)}}
+function gstRender(){let q=gstQuestions[gstIndex];$("gstQCount").textContent=(gstIndex+1)+" / 100";$("gstAnswered").textContent=Object.keys(gstAnswers).length;$("gstQuestion").innerHTML=`<div class="item"><b>Question ${gstIndex+1}</b><p>${gstEscape(q.q)}</p>${q.opts.map((o,i)=>`<label style="display:block;padding:10px;background:${gstAnswers[gstIndex]===i?'#e5f7f4':'#fff'};border-radius:8px;margin:6px 0"><input style="width:auto;margin-right:8px" type="radio" name="gstAnswer" ${gstAnswers[gstIndex]===i?'checked':''} onchange="gstChoose(${i})">${String.fromCharCode(65+i)}. ${gstEscape(o)}</label>`).join('')}</div>`}
+function gstChoose(i){gstAnswers[gstIndex]=i;gstRender()}
+function gstPrev(){if(gstIndex>0){gstIndex--;gstRender()}}function gstNext(){if(gstIndex<99){gstIndex++;gstRender()}}
+async function gstSubmit(auto=false){if(!gstExam)return;if(!auto&&!confirm(`Submit your examination? You have answered ${Object.keys(gstAnswers).length} of 100 questions.`))return;clearInterval(gstInterval);let score=gstQuestions.reduce((n,q,i)=>n+(gstAnswers[i]===q.ans?1:0),0),pct=score,elapsed=Math.min(3600,Math.round((3600000-Math.max(0,gstEnd-Date.now()))/1000));let key=gstExam;let title={comprehensive:"Comprehensive GST112 Examination",first:"GST112 First-Half Examination",second:"GST112 Second-Half Examination"}[key];let row={user_id:user.id,member_name:profile.full_name,exam_key:key,exam_title:title,score,total:100,percentage:pct,duration_seconds:elapsed,submitted_at:new Date().toISOString()};let r=await db.from("hub_gst112_results").insert(row);if(r.error){note("Your score was calculated but could not be saved: "+r.error.message);return}let missed=gstQuestions.map((q,i)=>({q,i})).filter(x=>gstAnswers[x.i]!==x.q.ans);$("gstRunner").classList.add("hidden");$("gstResult").classList.remove("hidden");$("gstResult").innerHTML=`<h2>Examination submitted</h2><div class="stat">Your score<strong>${score} / 100 (${pct}%)</strong></div><h3>Your message</h3><p>${gstEscape(gstMessage(pct))}</p><p class="muted">Time used: ${Math.floor(elapsed/60)} minutes ${elapsed%60} seconds. Your result has been added to the group results board.</p><h3>Review your corrections</h3>${missed.slice(0,20).map(x=>`<div class="item"><b>${gstEscape(x.q.q)}</b><p>Correct answer: ${gstEscape(x.q.opts[x.q.ans])}</p><small>${gstEscape(x.q.why)}</small></div>`).join('')||'Perfect score — all answers were correct.'}`;gstExam=null;await gstResults();$("gstResult").scrollIntoView({behavior:"smooth"})}
+async function gstResults(){let r=await db.from("hub_gst112_results").select("member_name,exam_title,score,total,percentage,submitted_at,duration_seconds").order("submitted_at",{ascending:false}).limit(100);$("gstResultsBoard").innerHTML=r.error?gstEscape(r.error.message):(r.data||[]).map(x=>`<div class="item"><b>${gstEscape(x.member_name)}</b> · ${gstEscape(x.exam_title)}<p><b>${x.score}/${x.total} (${x.percentage}%)</b> · ${Math.floor((x.duration_seconds||0)/60)} min · ${new Date(x.submitted_at).toLocaleString()}</p></div>`).join("")||"No submitted results yet."}
+async function gstAdminLoad(){if(!isAdmin()){$("gstAdminAccess").textContent="Restricted to owner/admin.";return}let [m,a]=await Promise.all([db.from("hub_profiles").select("user_id,full_name,role,status").order("full_name"),db.from("hub_gst112_access").select("user_id,is_granted")]);if(m.error||a.error){$("gstAdminAccess").textContent=(m.error||a.error).message;return}let grants=new Map((a.data||[]).map(x=>[x.user_id,x.is_granted]));$("gstAdminAccess").innerHTML=(m.data||[]).filter(x=>x.status==="approved"||["owner","admin"].includes(x.role)).map(x=>`<div class="item"><b>${gstEscape(x.full_name||x.user_id)}</b> <span class="tag">${grants.get(x.user_id)?"ACCESS GRANTED":"NO ACCESS"}</span><div class="actions"><button onclick="gstSetAccess('${x.user_id}',true)">Grant access</button><button class="secondary" onclick="gstSetAccess('${x.user_id}',false)">Revoke access</button></div></div>`).join("")||"No approved members found."}
+async function gstSetAccess(id,grant){if(!isAdmin())return;let r=await db.from("hub_gst112_access").upsert({user_id:id,is_granted:grant,granted_by:user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(r.error)return note("Access update failed: "+r.error.message);note(grant?"GST112 access granted.":"GST112 access revoked.");await gstAdminLoad()}
+
+
+let currentAIQuiz=null;
+function quizModeChanged(){const source=document.getElementById("quizMode").value==="source";$("quizSourceWrap").classList.toggle("hidden",!source)}
+function quizText(v){return esc(v==null?"":String(v))}
+function quizTypes(){return [...document.querySelectorAll(".quizType:checked")].map(x=>x.value)}
+async function generateAIQuiz(){
+  if(!db)return note("The database connection is not ready. Refresh the page.");
+  const btn=$("generateQuizBtn"),status=$("quizStatus"),out=$("quizOutput");
+  const mode=$("quizMode").value,subject=$("quizSubject").value.trim(),topic=$("quizTopic").value.trim(),sourceText=$("quizSource").value.trim(),difficulty=$("quizDifficulty").value,count=Number($("quizCount").value),types=quizTypes();
+  if(!subject||!topic){status.textContent="Enter a subject and topic first.";return}
+  if(!Number.isInteger(count)||count<1||count>20){status.textContent="Choose between 1 and 20 questions.";return}
+  if(!types.length){status.textContent="Select at least one question type.";return}
+  if(mode==="source"&&!sourceText){status.textContent="Paste your notes before generating a source-based quiz.";return}
+  btn.disabled=true;btn.textContent="Generating…";status.textContent="Checking your secure sign-in and generating questions…";out.classList.add("hidden");
+  try{
+    let sessionResult=await db.auth.getSession();
+    let session=sessionResult.data?.session;
+    if(!session){const refreshed=await db.auth.refreshSession();session=refreshed.data?.session;if(refreshed.error)throw new Error("Your sign-in session has expired. Log out, sign in again, then retry.")}
+    if(!session)throw new Error("No active sign-in session was found. Please log out and sign in again.");
+    const {data,error}=await db.functions.invoke("generate-quiz",{body:{mode,subject,topic,difficulty,questionCount:count,questionTypes:types,sourceText:mode==="source"?sourceText:""}});
+    if(error){let msg=error.message||"The quiz service returned an error.";if(error.context&&typeof error.context.json==="function"){try{const detail=await error.context.json();msg=detail.error||detail.message||msg}catch{}}throw new Error(msg)}
+    const quiz=data?.quiz||data?.data?.quiz||data;
+    const questions=quiz?.questions||data?.questions;
+    if(!Array.isArray(questions)||!questions.length)throw new Error(data?.error||"The server responded, but no questions were found. Check the Edge Function response format.");
+    currentAIQuiz={...quiz,questions};renderAIQuiz(currentAIQuiz);status.textContent="Quiz generated successfully. Your answers are not submitted or stored.";
+  }catch(e){console.error("AI quiz error:",e);status.textContent="Could not generate quiz: "+(e.message||"Unknown error");}
+  finally{btn.disabled=false;btn.textContent="Generate practice quiz"}
+}
+function renderAIQuiz(quiz){
+  const out=$("quizOutput");out.classList.remove("hidden");
+  out.innerHTML=`<h2>${quizText(quiz.title||$("quizSubject").value+" — "+$("quizTopic").value)}</h2><p class="muted">${quizText($("quizDifficulty").value)} difficulty · ${quiz.questions.length} questions</p><div id="aiQuizQuestions">${quiz.questions.map((q,i)=>{const prompt=q.question||q.prompt||q.text||"Question";const opts=Array.isArray(q.options)?q.options:Array.isArray(q.choices)?q.choices:[];const type=q.type||"";let answerUI=opts.length?opts.map((v,j)=>`<label style="display:block;margin:8px 0"><input type="radio" name="aiq${i}" value="${j}" style="width:auto"> ${String.fromCharCode(65+j)}. ${quizText(typeof v==="string"?v:(v.text||v.option||JSON.stringify(v)))}</label>`).join(""):type==="true_false"?`<label><input type="radio" name="aiq${i}" value="true" style="width:auto"> True</label> <label><input type="radio" name="aiq${i}" value="false" style="width:auto"> False</label>`:`<textarea id="aiq${i}" rows="3" placeholder="Write your answer..."></textarea>`;return `<div class="item"><b>Question ${i+1}</b><p>${quizText(prompt)}</p>${answerUI}<details><summary>Show answer and explanation</summary><p><b>Answer:</b> ${quizText(q.answer??q.correct_answer??q.correctAnswer??"Not supplied")}</p><p>${quizText(q.explanation||q.reason||"")}</p>${q.source_reference?`<p class="muted">Source: ${quizText(q.source_reference)}</p>`:""}</details></div>`}).join("")}</div><button class="secondary" onclick="resetAIQuiz()">Create another quiz</button>`;
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetAIQuiz(){currentAIQuiz=null;$("quizOutput").classList.add("hidden");$("quizStatus").textContent="Ready for another quiz."}
+
+</script></body></html>
